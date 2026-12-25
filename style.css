@@ -162,10 +162,19 @@ input:focus {
 
 /* ---------- Landing page ---------- */
 
+:root {
+  --tab-height: 66px; /* the floating pill menu */
+  --tab-gap: 12px; /* between the pill menu and the screen edge */
+  --accent: #84cc16;
+  --accent-text: #bef264;
+}
+
 main {
   max-width: 560px;
   margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  /* Room at the bottom so the pill menu never covers the end of a page */
+  padding: calc(12px + env(safe-area-inset-top)) 16px
+    calc(var(--tab-height) + var(--tab-gap) + 32px + env(safe-area-inset-bottom));
 }
 
 .topbar {
@@ -187,18 +196,8 @@ main {
   border-radius: 7px;
 }
 
-.avatar {
-  width: 38px;
-  height: 38px;
-  border: 1px solid #374151;
-  border-radius: 50%;
-  background: #1f2937;
-  color: #bef264;
-  font-weight: 700;
-}
-
 .hello {
-  margin: 20px 0 16px;
+  margin: 8px 0 16px;
 }
 
 .hello p {
@@ -357,4 +356,655 @@ main {
   background: #f9fafb;
   color: #111827;
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.4);
+}
+
+/* ---------- Pages ---------- */
+
+.view-title {
+  margin: 8px 0 16px;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.section-title {
+  margin: 22px 0 10px;
+  color: #9ca3af;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.danger {
+  color: #f87171 !important;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 6%);
+  color: #9ca3af;
+}
+
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.icon-button.small-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.icon-button svg,
+.workout-card > svg,
+.choice > svg,
+.choice-icon svg,
+.fab svg,
+.empty svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Pill menu: floating liquid glass (like traq's) ---------- */
+
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  gap: 2px;
+  width: min(380px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 7%);
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 45%),
+    inset 0 1px 0 rgb(255 255 255 / 15%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  /* The active tab is 1.25× as wide: 2 tabs + 1.25 = 3.25 shares of the width
+     left after the 5px padding on each side and the 2 gaps of 2px */
+  --tab-share: calc((100% - 14px) / 3.25);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tab-bar {
+    background: #1f2937;
+  }
+}
+
+/* Highlight capsule that slides under the active tab (--tab-index: app.js) */
+.tab-bar::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: calc(5px + var(--tab-index, 0) * (var(--tab-share) + 2px));
+  width: calc(var(--tab-share) * 1.25);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%),
+    0 2px 8px rgb(0 0 0 / 25%);
+  transition: left 0.4s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #9ca3af;
+  font-size: 12px;
+  transition:
+    color 0.2s,
+    flex-grow 0.4s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+.tab.active {
+  flex-grow: 1.25;
+  color: var(--accent-text);
+}
+
+.tab span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab-bar::before {
+    transition: none;
+  }
+}
+
+/* ---------- Workouts ---------- */
+
+.workout-list {
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.2s;
+}
+
+.workout-list.loading {
+  opacity: 0.5;
+}
+
+.workout-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  color: inherit;
+  text-align: left;
+}
+
+.workout-card:active {
+  background: #263244;
+}
+
+.workout-card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.workout-card-name {
+  margin-bottom: 2px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.workout-card-exercises {
+  margin-top: 8px;
+  overflow: hidden;
+  color: #d1d5db;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workout-card > svg {
+  color: #6b7280;
+}
+
+.empty {
+  margin-top: 48px;
+  text-align: center;
+}
+
+.empty svg {
+  width: 48px;
+  height: 48px;
+  color: #4b5563;
+}
+
+.empty p {
+  margin: 6px 0;
+}
+
+/* Round + button, bottom right above the pill menu */
+.fab {
+  position: fixed;
+  right: max(20px, calc((100% - 560px) / 2 + 16px));
+  bottom: calc(var(--tab-height) + var(--tab-gap) * 2 + 6px + env(safe-area-inset-bottom));
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #111827;
+  box-shadow:
+    0 8px 24px rgb(132 204 22 / 35%),
+    0 4px 12px rgb(0 0 0 / 40%);
+  transition: transform 0.15s;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.5;
+}
+
+/* ---------- Sheets (dialogs) ---------- */
+
+dialog.sheet {
+  width: min(520px, calc(100% - 24px));
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px 22px;
+  border: 1px solid #374151;
+  border-radius: 20px;
+  background: #1f2937;
+  color: #f9fafb;
+}
+
+dialog.sheet[open] {
+  animation: sheet-in 320ms cubic-bezier(0.2, 1.15, 0.4, 1);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(60px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open] {
+    animation: none;
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 12px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.sheet-head.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -18px;
+  padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
+  background: rgb(31 41 55 / 85%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.link-button.strong {
+  color: var(--accent-text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.sheet-head .link-button {
+  min-width: 64px;
+  font-size: 16px;
+}
+
+.sheet-head .link-button:first-child {
+  text-align: left;
+  color: #9ca3af;
+}
+
+.sheet-head .link-button:last-child {
+  text-align: right;
+}
+
+/* Phones: sheets come up from the bottom; the workout editor fills the screen */
+@media (max-width: 600px) {
+  dialog.sheet {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  }
+
+  dialog.sheet.full {
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(40%);
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 601px) {
+  dialog.sheet.full {
+    height: min(760px, 90dvh);
+    max-height: 90dvh;
+  }
+
+  .sheet-head.sticky {
+    padding-top: 14px;
+  }
+}
+
+/* Add workout: the choices */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #374151;
+  border-radius: 14px;
+  background: #111827;
+  color: inherit;
+  text-align: left;
+}
+
+.choice > span:not(.choice-icon) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.choice .small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choice > svg {
+  flex: none;
+  color: #6b7280;
+}
+
+.choice-new {
+  border-color: #3f5a1f;
+  background: linear-gradient(160deg, #26361a, #111827 70%);
+}
+
+.choice-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #111827;
+}
+
+.choice-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5;
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The editor */
+.name-input {
+  margin: 4px 0 16px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #374151;
+  border-radius: 0;
+  background: none;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.name-input:focus {
+  border-color: var(--accent);
+}
+
+.exercise-cards .card {
+  background: #111827;
+}
+
+.exercise-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.exercise-name {
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 32px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.set-labels {
+  margin-bottom: 4px;
+}
+
+.set-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1f2937;
+  color: #d1d5db;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.weight-field {
+  position: relative;
+  display: block;
+}
+
+.weight-field input {
+  padding-right: 44px;
+  background: #1f2937;
+  font-size: 16px; /* 16px: iPhones don't zoom in when typing */
+  font-variant-numeric: tabular-nums;
+}
+
+.weight-field span {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+input.invalid {
+  border-color: #ef4444 !important;
+}
+
+.add-set {
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+
+.add-exercise {
+  margin-top: 4px;
+}
+
+.delete-workout {
+  display: block;
+  margin: 18px auto 0;
+}
+
+.empty-exercises {
+  margin: 8px 0 18px;
+  text-align: center;
+}
+
+/* Exercise picker */
+#exerciseSearch {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  max-height: 55dvh;
+  overflow: auto;
+}
+
+.picker-option {
+  padding: 13px 4px;
+  border: 0;
+  border-bottom: 1px solid #374151;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.picker-option:last-child {
+  border-bottom: 0;
+}
+
+.picker-new {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+
+/* ---------- Profile ---------- */
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: 1px solid #3f5a1f;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #26361a, #1f2937);
+  color: var(--accent-text);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.profile-name {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.settings {
+  padding: 0;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+.setting + .setting {
+  border-top: 1px solid #374151;
+}
+
+.setting-button {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+/* kg | lb */
+.segmented {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 10px;
+  background: #111827;
+}
+
+.segmented button {
+  min-width: 52px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #111827;
+}
+
+/* The toast sits above the pill menu (a popover: undo the browser's centring) */
+.toast {
+  inset: auto auto calc(var(--tab-height) + var(--tab-gap) * 2 + 8px + env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  border: 0;
 }

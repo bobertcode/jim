@@ -7,6 +7,7 @@
     <title>jim</title>
 
     <meta name="theme-color" content="#111827" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="jim" />
@@ -16,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.000" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.001" />
   </head>
 
   <body class="locked">
@@ -69,58 +70,173 @@
       <p id="authMessage" class="status" role="status"></p>
     </section>
 
-    <!-- Logged in: the landing page (a mock-up for now) -->
     <main id="app" hidden>
       <header class="topbar">
         <div class="app-brand">
           <img src="./icons/icon.svg?v=1" alt="" width="28" height="28" />
           <span>jim</span>
         </div>
-        <button id="signOutButton" class="avatar" type="button" aria-label="Log out" title="Log out">
-          <span id="avatarLetter">?</span>
-        </button>
       </header>
 
-      <section class="hello">
-        <p class="muted" id="today"></p>
-        <h1>Hey, <span id="userName">there</span></h1>
+      <!-- ---------- Home (still a mock-up) ---------- -->
+      <section id="homeView" class="view">
+        <section class="hello">
+          <p class="muted" id="today"></p>
+          <h1>Hey, <span id="userName">there</span></h1>
+        </section>
+
+        <p id="memberNote" class="note" hidden></p>
+
+        <!-- Mock data: nothing here is saved yet -->
+        <section class="card hero">
+          <div class="card-label">Today · Push day</div>
+          <div class="hero-title">Chest, shoulders &amp; triceps</div>
+          <ul class="exercise-list">
+            <li><span>Bench press</span><span class="muted">4 × 8</span></li>
+            <li><span>Overhead press</span><span class="muted">3 × 10</span></li>
+            <li><span>Incline dumbbell press</span><span class="muted">3 × 12</span></li>
+            <li><span>Triceps dips</span><span class="muted">3 × max</span></li>
+          </ul>
+          <button id="startButton" class="primary-button wide" type="button">Start workout</button>
+        </section>
+
+        <section class="card">
+          <div class="card-label">This week</div>
+          <div class="week" id="week"></div>
+        </section>
+
+        <section class="stats">
+          <div class="card stat"><div class="stat-value">3</div><div class="stat-label">workouts this week</div></div>
+          <div class="card stat"><div class="stat-value" id="liftedValue">12 450</div><div class="stat-label" id="liftedLabel">kg lifted</div></div>
+          <div class="card stat"><div class="stat-value">5</div><div class="stat-label">day streak</div></div>
+        </section>
       </section>
 
-      <p id="memberNote" class="note" hidden></p>
+      <!-- ---------- Workouts: your plans (workouts.js) ---------- -->
+      <section id="workoutsView" class="view" hidden>
+        <h1 class="view-title">My workouts</h1>
+        <p id="workoutsMessage" class="note" hidden></p>
+        <div id="workoutList" class="workout-list"></div>
+        <div id="workoutsEmpty" class="empty" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" /></svg>
+          <p><strong>No workouts yet</strong></p>
+          <p class="muted">Tap + to create your first one, or start from a plan.</p>
+        </div>
 
-      <!-- Mock data below: nothing is saved yet -->
-      <section class="card hero">
-        <div class="card-label">Today · Push day</div>
-        <div class="hero-title">Chest, shoulders &amp; triceps</div>
-        <ul class="exercise-list">
-          <li><span>Bench press</span><span class="muted">4 × 8</span></li>
-          <li><span>Overhead press</span><span class="muted">3 × 10</span></li>
-          <li><span>Incline dumbbell press</span><span class="muted">3 × 12</span></li>
-          <li><span>Triceps dips</span><span class="muted">3 × max</span></li>
-        </ul>
-        <button id="startButton" class="primary-button wide" type="button">Start workout</button>
+        <button id="addWorkoutButton" class="fab" type="button" aria-label="Add workout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
       </section>
 
-      <section class="card">
-        <div class="card-label">This week</div>
-        <div class="week" id="week"></div>
-      </section>
+      <!-- ---------- Profile & settings ---------- -->
+      <section id="profileView" class="view" hidden>
+        <div class="profile-head">
+          <div class="profile-avatar" id="profileAvatar">?</div>
+          <div>
+            <div class="profile-name" id="profileName"></div>
+            <div class="muted" id="profileEmail"></div>
+          </div>
+        </div>
+        <p id="profileNote" class="note" hidden></p>
 
-      <section class="stats">
-        <div class="card stat"><div class="stat-value">3</div><div class="stat-label">workouts this week</div></div>
-        <div class="card stat"><div class="stat-value">12 450</div><div class="stat-label">kg lifted</div></div>
-        <div class="card stat"><div class="stat-value">5</div><div class="stat-label">day streak</div></div>
-      </section>
+        <h2 class="section-title">Settings</h2>
+        <div class="card settings">
+          <div class="setting">
+            <div>
+              <div>Weight unit</div>
+              <div class="muted small">How weights are shown and entered</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Weight unit" id="unitSwitch">
+              <button type="button" data-unit="kg">kg</button>
+              <button type="button" data-unit="lb">lb</button>
+            </div>
+          </div>
+        </div>
 
-      <footer class="footer muted">
-        <span id="connection" class="connection">Checking Supabase…</span>
-        <span id="appVersion"></span>
-      </footer>
+        <h2 class="section-title">Account</h2>
+        <div class="card settings">
+          <button id="signOutButton" class="setting setting-button danger" type="button">Log out</button>
+        </div>
+
+        <footer class="footer muted">
+          <span id="connection" class="connection">Checking Supabase…</span>
+          <span id="appVersion"></span>
+        </footer>
+      </section>
     </main>
 
-    <div id="toast" class="toast" role="status" hidden></div>
+    <!-- Pill menu: liquid glass, like traq's -->
+    <nav class="tab-bar" id="tabBar" aria-label="Main" hidden>
+      <button class="tab active" type="button" data-view="home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11.5 12 4l9 7.5" />
+          <path d="M5 10v10h14V10" />
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="tab" type="button" data-view="workouts">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+        </svg>
+        <span>Workouts</span>
+      </button>
+      <button class="tab" type="button" data-view="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- + button: a new workout, or start from a plan -->
+    <dialog id="addDialog" class="sheet">
+      <div class="sheet-head">
+        <h2>Add workout</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <button id="newWorkoutButton" class="choice choice-new" type="button">
+        <span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
+        <span><strong>New workout</strong><span class="muted small">Start empty and add your exercises</span></span>
+      </button>
+      <h3 class="section-title">Start from a plan</h3>
+      <div id="templateList" class="choice-list"></div>
+      <h3 class="section-title" id="ownPlansTitle">Copy one of yours</h3>
+      <div id="ownPlanList" class="choice-list"></div>
+    </dialog>
+
+    <!-- A workout: its name, exercises and sets -->
+    <dialog id="workoutDialog" class="sheet full">
+      <div class="sheet-head sticky">
+        <button type="button" class="link-button" id="workoutCancel">Cancel</button>
+        <h2 id="workoutDialogTitle">Workout</h2>
+        <button type="button" class="link-button strong" id="workoutSave">Save</button>
+      </div>
+      <input id="workoutName" class="name-input" type="text" maxlength="80" placeholder="Workout name" aria-label="Workout name" />
+      <div id="exerciseList" class="exercise-cards"></div>
+      <button id="addExerciseButton" class="secondary-button wide add-exercise" type="button">+ Add exercise</button>
+      <button id="deleteWorkoutButton" class="link-button danger delete-workout" type="button">Delete workout</button>
+    </dialog>
+
+    <!-- Pick an exercise (or type your own) -->
+    <dialog id="exerciseDialog" class="sheet">
+      <div class="sheet-head">
+        <h2>Add exercise</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <input id="exerciseSearch" type="search" placeholder="Search or type a new exercise" autocomplete="off" enterkeyhint="done" />
+      <div id="exercisePicker" class="picker"></div>
+    </dialog>
+
+    <!-- popover: shows above open sheets too -->
+    <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.000" defer></script>
+    <script src="app.js?v=0.00.001" defer></script>
+    <script src="workouts.js?v=0.00.001" defer></script>
   </body>
 </html>

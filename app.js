@@ -1,6 +1,8 @@
 // jim: gym app. Same Supabase project and accounts as traq: logins
-// (auth.users) are shared by all apps, each app keeps its own tables in its own
-// schema (jim's: supabase/schema.sql).
+// (auth.users) are shared by all apps, each app keeps its own tables in its
+// own schema (jim's: supabase/schema.sql).
+// This file: login, the pill menu, Home, Profile and settings (weight unit).
+// Workouts: workouts.js.
 
 const CONFIG = {
   // Supabase project: Project Settings → API. The publishable key is meant to be
@@ -8,13 +10,32 @@ const CONFIG = {
   supabaseUrl: "https://kkosnacbejakusymsddf.supabase.co",
   supabaseKey: "sb_publishable_F5wIGrXsXhHEfx3zjO41xw_mfX1HTMr",
   // jim's tables live in their own schema (Supabase → Settings → Data API →
-  // Exposed schemas must list it once there are tables)
+  // Exposed schemas must list it)
   supabaseSchema: "jim",
   // Sign-up approval is shared with traq: one list (traq.members) for all apps
   membersSchema: "traq",
 };
 
 const $ = (id) => document.getElementById(id);
+
+// traq runs on the same site, so the browser storage is shared: jim's keys
+// start with "jim." to stay apart
+const store = {
+  get: (key) => {
+    try {
+      return localStorage.getItem(`jim.${key}`);
+    } catch {
+      return null;
+    }
+  },
+  set: (key, value) => {
+    try {
+      localStorage.setItem(`jim.${key}`, value);
+    } catch {
+      // private mode / full: fine, it's only a copy
+    }
+  },
+};
 
 // ---------- Supabase ----------
 // No custom storageKey: apps on the same site (bobertcode.github.io/traq and
@@ -28,10 +49,12 @@ const sb = window.supabase
 
 let user = null;
 let memberStatus = null; // "approved" | "pending" | "rejected" | null
+let username = null; // traq's username, if there is one
 let authChecked = false;
 let authMode = "login"; // "login" | "reset" | "newPassword"
 
-// Missing table / schema not exposed: that part isn't set up yet
+// Missing table / schema not exposed yet: that part of supabase/schema.sql
+// hasn't been run (or "jim" isn't in Exposed schemas)
 const notSetUp = (error) =>
   ["42P01", "42703", "42883", "3F000", "PGRST106", "PGRST202", "PGRST204", "PGRST205"].includes(error?.code);
 
@@ -49,10 +72,79 @@ async function loadMemberStatus() {
   return data?.status || "pending";
 }
 
-// traq's profile (username) if there is one, so the greeting uses the same name
+// traq's profile (username) if there is one, so jim uses the same name
 async function loadUsername() {
   const { data } = await sb.schema("traq").from("profiles").select("username").eq("id", user.id).maybeSingle();
   return data?.username || null;
+}
+
+const displayName = () => username || user?.email?.split("@")[0] || "there";
+
+// ---------- Weight unit ----------
+// Weights are always saved in kilograms; only what you see and type is in your
+// unit, so switching back and forth never changes a saved number.
+
+const LB_PER_KG = 2.20462262;
+let unit = store.get("unit") === "lb" ? "lb" : "kg";
+
+// 40 → "40" (kg) or "88.2" (lb); null → ""
+function formatWeight(kg) {
+  if (kg == null || !Number.isFinite(kg)) return "";
+  const value = unit === "lb" ? kg * LB_PER_KG : kg;
+  return String(Math.round(value * 10) / 10);
+}
+
+// What was typed (in your unit, "42,5" works too) → kilograms, or null when empty.
+// undefined = not a number.
+function parseWeight(text) {
+  const clean = String(text).trim().replace(",", ".");
+  if (!clean) return null;
+  const value = Number(clean);
+  if (!Number.isFinite(value) || value < 0 || value > 2000) return undefined;
+  const kg = unit === "lb" ? value / LB_PER_KG : value;
+  return Math.round(kg * 1000) / 1000;
+}
+
+function setUnit(next, { save = true } = {}) {
+  if (next !== "kg" && next !== "lb") return;
+  unit = next;
+  store.set("unit", unit);
+  renderUnit();
+  if (save) saveSettings();
+  if (typeof onUnitChange === "function") onUnitChange(); // workouts.js
+}
+
+function renderUnit() {
+  document.querySelectorAll("#unitSwitch [data-unit]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.unit === unit));
+  });
+  // Home mock-up: 12 450 kg
+  $("liftedValue").textContent = Math.round(unit === "lb" ? 12450 * LB_PER_KG : 12450).toLocaleString();
+  $("liftedLabel").textContent = `${unit} lifted`;
+}
+
+$("unitSwitch").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-unit]");
+  if (button) setUnit(button.dataset.unit);
+});
+
+// Settings are kept on this device and in the account (jim.user_settings), so
+// they follow you to other devices
+async function loadSettings() {
+  const { data, error } = await sb.from("user_settings").select("settings").eq("user_id", user.id).maybeSingle();
+  if (error) {
+    if (!notSetUp(error)) console.error(error);
+    return;
+  }
+  if (data?.settings?.unit) setUnit(data.settings.unit, { save: false });
+}
+
+async function saveSettings() {
+  if (!user || !sb) return;
+  const { error } = await sb
+    .from("user_settings")
+    .upsert({ user_id: user.id, settings: { unit }, updated_at: new Date().toISOString() });
+  if (error && !notSetUp(error)) console.error(error);
 }
 
 // ---------- Auth screen ----------
@@ -66,6 +158,7 @@ function render() {
   document.body.classList.toggle("locked", locked);
   $("authGate").hidden = !locked;
   $("app").hidden = locked;
+  $("tabBar").hidden = locked;
 
   const ready = locked && authChecked && Boolean(sb);
   $("signInForm").hidden = !ready || authMode !== "login";
@@ -161,20 +254,47 @@ $("signOutButton").addEventListener("click", async () => {
   if (error) showToast(error.message);
 });
 
-// ---------- Landing page (mock-up) ----------
+// ---------- Pill menu ----------
 
-function renderHome(username) {
-  const name = username || user.email?.split("@")[0] || "there";
-  $("userName").textContent = name;
-  $("avatarLetter").textContent = name[0].toUpperCase();
+const VIEWS = ["home", "workouts", "profile"];
+let currentView = "home";
+
+function showView(name) {
+  if (!VIEWS.includes(name)) name = "home";
+  currentView = name;
+  VIEWS.forEach((view) => ($(`${view}View`).hidden = view !== name));
+
+  const tabs = [...document.querySelectorAll(".tab")];
+  tabs.forEach((tab) => {
+    const active = tab.dataset.view === name;
+    tab.classList.toggle("active", active);
+    if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+  $("tabBar").style.setProperty("--tab-index", String(tabs.findIndex((tab) => tab.dataset.view === name)));
+
+  // The address remembers the page, so a reload stays there
+  history.replaceState(null, "", name === "home" ? location.pathname : `#${name}`);
+  window.scrollTo(0, 0);
+
+  if (name === "profile") renderProfile();
+  if (name === "workouts" && typeof renderWorkouts === "function") renderWorkouts(); // workouts.js
+}
+
+$("tabBar").addEventListener("click", (event) => {
+  const tab = event.target.closest(".tab");
+  if (tab && tab.dataset.view !== currentView) showView(tab.dataset.view);
+});
+
+// ---------- Home (mock-up) ----------
+
+function renderHome() {
+  $("userName").textContent = displayName();
   $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   const note = $("memberNote");
   note.hidden = !memberStatus || memberStatus === "approved";
-  note.textContent =
-    memberStatus === "rejected"
-      ? "This account wasn't approved."
-      : "Your account is waiting for approval. You can look around in the meantime.";
+  note.textContent = memberNoteText();
 
   // This week, Monday first; mock: trained Mon, Tue, Thu
   const days = ["M", "T", "W", "T", "F", "S", "S"];
@@ -188,6 +308,28 @@ function renderHome(username) {
       return day;
     }),
   );
+  renderUnit();
+}
+
+const memberNoteText = () =>
+  memberStatus === "rejected"
+    ? "This account wasn't approved."
+    : "Your account is waiting for approval. You can look around, but saving starts once it's approved.";
+
+$("startButton").addEventListener("click", () => showToast("Workout tracking is coming soon 💪"));
+
+// ---------- Profile ----------
+
+function renderProfile() {
+  if (!user) return;
+  const name = displayName();
+  $("profileAvatar").textContent = name[0].toUpperCase();
+  $("profileName").textContent = name;
+  $("profileEmail").textContent = user.email || "";
+  $("profileNote").hidden = !memberStatus || memberStatus === "approved";
+  $("profileNote").textContent = memberNoteText();
+  renderUnit();
+  checkConnection();
 }
 
 // Shows that the app really talks to Supabase: who is logged in, how fast
@@ -198,20 +340,20 @@ async function checkConnection() {
   const ms = Math.round(performance.now() - started);
   label.classList.toggle("ok", !error);
   label.classList.toggle("bad", Boolean(error));
-  label.textContent = error
-    ? `Supabase: ${error.message}`
-    : `Connected to Supabase as ${user.email} · ${ms} ms`;
+  label.textContent = error ? `Supabase: ${error.message}` : `Connected to Supabase · ${ms} ms`;
 }
 
-$("startButton").addEventListener("click", () => showToast("Workouts are coming soon 💪"));
+// ---------- Toast ----------
 
 let toastTimer;
 function showToast(text) {
   const toast = $("toast");
   toast.textContent = text;
-  toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.hidden = true), 2600);
+  // Shown again, so it's above a sheet that opened since
+  if (toast.matches(":popover-open")) toast.hidePopover();
+  toast.showPopover();
+  toastTimer = setTimeout(() => toast.hidePopover(), 2600);
 }
 
 // ---------- Start ----------
@@ -219,23 +361,37 @@ function showToast(text) {
 const RUNNING_VERSION = new URL(document.currentScript?.src || location.href).searchParams.get("v") || "";
 $("appVersion").textContent = /^\d+\.\d+\.\d+$/.test(RUNNING_VERSION) ? `v${RUNNING_VERSION}` : "";
 
+let sessionUserId = null; // the account the data below was loaded for
+
 async function onSession(session) {
   user = session?.user || null;
   if (!user) {
     memberStatus = null;
+    username = null;
+    sessionUserId = null;
+    if (typeof resetWorkouts === "function") resetWorkouts(); // workouts.js
     render();
     return;
   }
   render();
-  renderHome(null);
+  renderHome();
+
+  // Token refreshes also land here: load the account's data only once
+  if (sessionUserId === user.id) return;
+  sessionUserId = user.id;
+
+  showView(location.hash.slice(1) || "home");
   try {
-    memberStatus = await loadMemberStatus();
-    renderHome(await loadUsername());
+    [memberStatus, username] = await Promise.all([loadMemberStatus(), loadUsername(), loadSettings()]);
   } catch (error) {
     console.error(error);
   }
-  checkConnection();
+  renderHome();
+  if (currentView === "profile") renderProfile();
+  if (typeof loadWorkouts === "function") loadWorkouts(); // workouts.js
 }
+
+renderUnit();
 
 if (sb) {
   // Runs once with the saved session (INITIAL_SESSION), then on every change.
