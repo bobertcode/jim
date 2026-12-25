@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <title>jim</title>
+
+    <meta name="theme-color" content="#111827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="jim" />
+
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg?v=1" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
+
+    <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.000" />
+  </head>
+
+  <body class="locked">
+    <!-- Logged out: log in or sign up first. Same accounts as traq (one Supabase project) -->
+    <section id="authGate" class="auth-gate">
+      <header class="brand">
+        <img class="brand-logo" src="./icons/icon.svg?v=1" alt="" width="112" height="112" />
+        <h1 class="brand-title">jim</h1>
+        <p class="brand-slogan">lift. log. repeat.</p>
+      </header>
+
+      <form id="signInForm" class="panel" hidden>
+        <p class="muted panel-note">
+          Log in with your account. It's the same one you use for traq.
+        </p>
+        <label class="field">
+          <span>Email</span>
+          <input id="emailInput" type="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="passwordInput" type="password" minlength="6" autocomplete="current-password" required />
+        </label>
+        <button class="primary-button" type="submit">Log in</button>
+        <button id="signUpButton" class="secondary-button" type="button">Create account</button>
+        <button id="forgotButton" class="link-button" type="button">Forgot password?</button>
+      </form>
+
+      <form id="resetForm" class="panel" hidden>
+        <div class="panel-title">Forgot password?</div>
+        <p class="muted panel-note">Enter your email and we'll send you a link to choose a new password.</p>
+        <label class="field">
+          <span>Email</span>
+          <input id="resetEmail" type="email" autocomplete="email" required />
+        </label>
+        <button class="primary-button" type="submit">Send reset link</button>
+        <button id="resetBack" class="link-button" type="button">Back to log in</button>
+      </form>
+
+      <!-- Opened from a password reset email -->
+      <form id="newPasswordForm" class="panel" hidden>
+        <div class="panel-title">Choose a new password</div>
+        <label class="field">
+          <span>New password</span>
+          <input id="newPassword" type="password" minlength="6" autocomplete="new-password" required />
+        </label>
+        <button class="primary-button" type="submit">Save password</button>
+      </form>
+
+      <p id="authMessage" class="status" role="status"></p>
+    </section>
+
+    <!-- Logged in: the landing page (a mock-up for now) -->
+    <main id="app" hidden>
+      <header class="topbar">
+        <div class="app-brand">
+          <img src="./icons/icon.svg?v=1" alt="" width="28" height="28" />
+          <span>jim</span>
+        </div>
+        <button id="signOutButton" class="avatar" type="button" aria-label="Log out" title="Log out">
+          <span id="avatarLetter">?</span>
+        </button>
+      </header>
+
+      <section class="hello">
+        <p class="muted" id="today"></p>
+        <h1>Hey, <span id="userName">there</span></h1>
+      </section>
+
+      <p id="memberNote" class="note" hidden></p>
+
+      <!-- Mock data below: nothing is saved yet -->
+      <section class="card hero">
+        <div class="card-label">Today · Push day</div>
+        <div class="hero-title">Chest, shoulders &amp; triceps</div>
+        <ul class="exercise-list">
+          <li><span>Bench press</span><span class="muted">4 × 8</span></li>
+          <li><span>Overhead press</span><span class="muted">3 × 10</span></li>
+          <li><span>Incline dumbbell press</span><span class="muted">3 × 12</span></li>
+          <li><span>Triceps dips</span><span class="muted">3 × max</span></li>
+        </ul>
+        <button id="startButton" class="primary-button wide" type="button">Start workout</button>
+      </section>
+
+      <section class="card">
+        <div class="card-label">This week</div>
+        <div class="week" id="week"></div>
+      </section>
+
+      <section class="stats">
+        <div class="card stat"><div class="stat-value">3</div><div class="stat-label">workouts this week</div></div>
+        <div class="card stat"><div class="stat-value">12 450</div><div class="stat-label">kg lifted</div></div>
+        <div class="card stat"><div class="stat-value">5</div><div class="stat-label">day streak</div></div>
+      </section>
+
+      <footer class="footer muted">
+        <span id="connection" class="connection">Checking Supabase…</span>
+        <span id="appVersion"></span>
+      </footer>
+    </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="app.js?v=0.00.000" defer></script>
+  </body>
+</html>

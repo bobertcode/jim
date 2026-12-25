@@ -1,0 +1,16 @@
+{
+  "name": "jim",
+  "short_name": "jim",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./icons/icon.svg?v=1",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
