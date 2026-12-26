@@ -416,7 +416,7 @@ function showView(name) {
 
   // The address remembers the page, so a reload stays there
   history.replaceState(null, "", name === "home" ? location.pathname : `#${name}`);
-  window.scrollTo(0, 0);
+  $("app").scrollTop = 0; // main scrolls, not the page (style.css)
 
   if (name === "profile") renderProfile();
   if (name === "home") renderHome();

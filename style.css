@@ -164,7 +164,9 @@ input:focus {
 
 :root {
   --tab-height: 66px; /* the floating pill menu */
-  --tab-gap: 12px; /* between the pill menu and the screen edge */
+  --tab-gap: 12px; /* between the pill menu and what's around it */
+  /* From the screen edge: as low as possible, just clear of the iPhone home bar */
+  --tab-bottom: max(var(--tab-gap), calc(env(safe-area-inset-bottom) - 10px));
   --accent: #38bdf8; /* set by app.js from your choice */
   --accent-text: color-mix(in srgb, var(--accent) 55%, white); /* text on dark */
   --accent-soft: color-mix(in srgb, var(--accent) 16%, #111827); /* tinted tiles */
@@ -172,12 +174,23 @@ input:focus {
   --accent-done: color-mix(in srgb, var(--accent) 10%, #111827); /* done sets */
 }
 
+/* Logged in, the page itself never scrolls, only main does. So the browser's
+   toolbar, bouncing and short pages can't move the pill menu. */
+html:has(body:not(.locked)),
+body:not(.locked) {
+  height: 100%;
+  overflow: hidden;
+}
+
 main {
-  max-width: 560px;
-  margin: 0 auto;
-  /* Room at the bottom so the pill menu never covers the end of a page */
-  padding: calc(12px + env(safe-area-inset-top)) 16px
-    calc(var(--tab-height) + var(--tab-gap) + 32px + env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  /* 560px wide, centred, with the scrollbar at the screen edge. Room at the
+     bottom so the pill menu never covers the end of a page */
+  padding: calc(12px + env(safe-area-inset-top)) max(16px, calc(50% - 264px))
+    calc(var(--tab-height) + var(--tab-bottom) + 32px);
 }
 
 .topbar {
@@ -430,7 +443,7 @@ main {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom));
+  bottom: var(--tab-bottom);
   z-index: 10;
   display: flex;
   gap: 2px;
@@ -584,7 +597,7 @@ main {
 .fab {
   position: fixed;
   right: max(20px, calc((100% - 560px) / 2 + 16px));
-  bottom: calc(var(--tab-height) + var(--tab-gap) * 2 + 6px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + 6px);
   z-index: 9;
   display: grid;
   place-items: center;
@@ -1233,7 +1246,7 @@ dialog.picker-sheet[open] {
 
 /* The toast sits above the pill menu (a popover: undo the browser's centring) */
 .toast {
-  inset: auto auto calc(var(--tab-height) + var(--tab-gap) * 2 + 8px + env(safe-area-inset-bottom)) 50%;
+  inset: auto auto calc(var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + 8px) 50%;
   margin: 0;
   border: 0;
 }
@@ -1986,7 +1999,7 @@ dialog.picker-sheet[open] {
   color: var(--accent);
 }
 
-/* ---------- Exercise cards: round icon, all sets done, just moved ---------- */
+/* ---------- Exercise cards: icon without a tile, all sets done, just moved ---------- */
 
 .exercise-badge.round {
   border-radius: 50%;
@@ -1995,6 +2008,7 @@ dialog.picker-sheet[open] {
 .exercise-head .exercise-badge.round {
   width: 54px;
   height: 54px;
+  background: none;
 }
 
 .exercise-head .exercise-badge.round .exercise-icon {

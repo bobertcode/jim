@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.00.010",
+    "date": "2026-12-26",
+    "changes": [
+      "Exercise cards: the animal icon has no background any more",
+      "The pill menu stays fixed at the very bottom and no longer moves when you switch pages or scroll"
+    ]
+  },
+  {
     "version": "v0.00.009",
     "date": "2026-12-26",
     "changes": [
