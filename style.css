@@ -296,7 +296,7 @@ main {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
@@ -401,14 +401,14 @@ main {
   cursor: default;
 }
 
-.icon-button.small-icon {
-  width: 32px;
-  height: 32px;
+.icon-button.tiny {
+  width: 28px;
+  height: 28px;
 }
 
 .icon-button svg,
-.workout-card > svg,
 .choice > svg,
+.history-card > svg,
 .choice-icon svg,
 .fab svg,
 .empty svg {
@@ -536,19 +536,23 @@ main {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
   margin-bottom: 10px;
+  padding: 0 14px 0 0;
+}
+
+.workout-card-main {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
   color: inherit;
   text-align: left;
 }
 
-.workout-card:active {
+.workout-card-main:active {
   background: #263244;
-}
-
-.workout-card-text {
-  flex: 1;
-  min-width: 0;
 }
 
 .workout-card-name {
@@ -557,18 +561,6 @@ main {
   font-weight: 650;
 }
 
-.workout-card-exercises {
-  margin-top: 8px;
-  overflow: hidden;
-  color: #d1d5db;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.workout-card > svg {
-  color: #6b7280;
-}
 
 .empty {
   margin-top: 48px;
@@ -830,10 +822,10 @@ dialog::backdrop {
 
 .set-row {
   display: grid;
-  grid-template-columns: 40px 1fr 32px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 8px;
+  transition: opacity 0.2s;
 }
 
 .set-labels {
@@ -843,8 +835,8 @@ dialog::backdrop {
 .set-number {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: #1f2937;
   color: #d1d5db;
@@ -852,23 +844,25 @@ dialog::backdrop {
   font-weight: 650;
 }
 
-.weight-field {
+.value-field {
   position: relative;
   display: block;
+  min-width: 0;
 }
 
-.weight-field input {
-  padding-right: 44px;
+.value-field input {
+  padding: 11px 38px 11px 12px;
   background: #1f2937;
   font-size: 16px; /* 16px: iPhones don't zoom in when typing */
   font-variant-numeric: tabular-nums;
 }
 
-.weight-field span {
+.value-field span {
   position: absolute;
   top: 50%;
-  right: 14px;
+  right: 10px;
   transform: translateY(-50%);
+  font-size: 13px;
   pointer-events: none;
 }
 
@@ -1007,4 +1001,380 @@ input.invalid {
   inset: auto auto calc(var(--tab-height) + var(--tab-gap) * 2 + 8px + env(safe-area-inset-bottom)) 50%;
   margin: 0;
   border: 0;
+}
+
+/* ---------- Exercise icons ---------- */
+
+.exercise-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: #26361a;
+  color: var(--accent-text);
+}
+
+.exercise-badge.small {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.exercise-icon {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exercise-badge.small .exercise-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.exercise-head .exercise-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.icon-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.choice-text .icon-strip {
+  margin-top: 6px;
+}
+
+.center {
+  text-align: center;
+}
+
+/* Workout card: play button */
+.play-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #111827;
+}
+
+.play-button svg,
+.start-button svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.start-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Running workout ---------- */
+
+.session-head {
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+}
+
+.session-head .finish-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.session-title {
+  text-align: center;
+}
+
+.session-clock {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.session-name {
+  margin: 10px 0 2px;
+  font-size: 24px;
+}
+
+.session-live {
+  margin: 0 0 16px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.check-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid #374151;
+  border-radius: 12px;
+  background: none;
+  color: transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.check-button:active {
+  transform: scale(0.9);
+}
+
+.check-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #111827;
+}
+
+.set-row.done .value-field input {
+  border-color: #3f5a1f;
+  background: #1c2a14;
+}
+
+.set-row.done .set-number {
+  background: #3f5a1f;
+  color: var(--accent-text);
+}
+
+/* Banner on the other pages while a workout runs */
+.active-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 4px 0 14px;
+  padding: 12px 16px;
+  border: 1px solid #3f5a1f;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #26361a, #1f2937 70%);
+  color: inherit;
+  text-align: left;
+}
+
+.banner-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.banner-clock {
+  color: var(--accent-text);
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgb(132 204 22 / 0%);
+    opacity: 0.6;
+  }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(132 204 22 / 45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* Home */
+.hero-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-clock {
+  color: var(--accent-text);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero .hero-title {
+  margin-bottom: 4px;
+}
+
+.hero-text {
+  margin: 0 0 14px;
+}
+
+/* ---------- Summary ---------- */
+
+.summary-title {
+  margin-top: -4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.summary-when {
+  margin: 4px 0 14px;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.summary-stat {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #111827;
+}
+
+.summary-stat:first-child {
+  background: linear-gradient(160deg, #26361a, #111827 80%);
+}
+
+.summary-exercises {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-exercise {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #374151;
+}
+
+.summary-exercise:last-child {
+  border-bottom: 0;
+}
+
+.summary-exercise.skipped {
+  opacity: 0.45;
+}
+
+.summary-exercise-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ---------- History ---------- */
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  color: inherit;
+  text-align: left;
+}
+
+.history-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 42px;
+  flex: none;
+  line-height: 1.1;
+}
+
+.history-date span:first-child {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.history-date span:last-child {
+  color: #9ca3af;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.history-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-card > svg {
+  color: #6b7280;
+}
+
+/* Picker rows with icons */
+.picker-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 4px;
+}
+
+.picker-name {
+  flex: 1;
+}
+
+.choice-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
 }

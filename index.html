@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.001" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.002" />
   </head>
 
   <body class="locked">
@@ -78,7 +78,14 @@
         </div>
       </header>
 
-      <!-- ---------- Home (still a mock-up) ---------- -->
+      <!-- A workout is running: tap to go back to it (session.js) -->
+      <button id="activeBanner" class="active-banner" type="button" hidden>
+        <span class="pulse" aria-hidden="true"></span>
+        <span class="banner-text"><strong id="bannerName"></strong><span class="muted small">Workout in progress · tap to continue</span></span>
+        <span class="banner-clock" data-clock>0:00</span>
+      </button>
+
+      <!-- ---------- Home ---------- -->
       <section id="homeView" class="view">
         <section class="hello">
           <p class="muted" id="today"></p>
@@ -87,17 +94,23 @@
 
         <p id="memberNote" class="note" hidden></p>
 
-        <!-- Mock data: nothing here is saved yet -->
-        <section class="card hero">
-          <div class="card-label">Today · Push day</div>
-          <div class="hero-title">Chest, shoulders &amp; triceps</div>
-          <ul class="exercise-list">
-            <li><span>Bench press</span><span class="muted">4 × 8</span></li>
-            <li><span>Overhead press</span><span class="muted">3 × 10</span></li>
-            <li><span>Incline dumbbell press</span><span class="muted">3 × 12</span></li>
-            <li><span>Triceps dips</span><span class="muted">3 × max</span></li>
-          </ul>
-          <button id="startButton" class="primary-button wide" type="button">Start workout</button>
+        <!-- No workout running: start one -->
+        <section class="card hero" id="homeIdle">
+          <div class="card-label">Ready to train?</div>
+          <div class="hero-title">Start a workout</div>
+          <p class="muted small hero-text" id="homeIdleText"></p>
+          <button id="homeStartButton" class="primary-button wide" type="button">Start workout</button>
+        </section>
+
+        <!-- A workout is running -->
+        <section class="card hero" id="homeActive" hidden>
+          <div class="card-label">Workout in progress</div>
+          <div class="hero-row">
+            <div class="hero-title" id="homeActiveName"></div>
+            <div class="hero-clock" data-clock>0:00</div>
+          </div>
+          <p class="muted small hero-text" id="homeActiveSets"></p>
+          <button id="homeContinueButton" class="primary-button wide" type="button">Continue</button>
         </section>
 
         <section class="card">
@@ -106,9 +119,10 @@
         </section>
 
         <section class="stats">
-          <div class="card stat"><div class="stat-value">3</div><div class="stat-label">workouts this week</div></div>
-          <div class="card stat"><div class="stat-value" id="liftedValue">12 450</div><div class="stat-label" id="liftedLabel">kg lifted</div></div>
-          <div class="card stat"><div class="stat-value">5</div><div class="stat-label">day streak</div></div>
+          <div class="card stat"><div class="stat-value" id="statWorkouts">0</div><div class="stat-label">workouts</div></div>
+          <div class="card stat"><div class="stat-value" id="statTime">0 min</div><div class="stat-label">time trained</div></div>
+          <div class="card stat"><div class="stat-value" id="statWeight">0 kg</div><div class="stat-label">weight lifted</div></div>
+          <div class="card stat"><div class="stat-value" id="statDistance">0 km</div><div class="stat-label">distance</div></div>
         </section>
       </section>
 
@@ -122,6 +136,9 @@
           <p><strong>No workouts yet</strong></p>
           <p class="muted">Tap + to create your first one, or start from a plan.</p>
         </div>
+
+        <h2 class="section-title" id="historyTitle" hidden>History</h2>
+        <div id="historyList" class="history-list"></div>
 
         <button id="addWorkoutButton" class="fab" type="button" aria-label="Add workout">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -149,6 +166,16 @@
             <div class="segmented" role="group" aria-label="Weight unit" id="unitSwitch">
               <button type="button" data-unit="kg">kg</button>
               <button type="button" data-unit="lb">lb</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div>
+              <div>Distance unit</div>
+              <div class="muted small">For running, cycling, rowing, …</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Distance unit" id="distanceSwitch">
+              <button type="button" data-unit="km">km</button>
+              <button type="button" data-unit="mi">mi</button>
             </div>
           </div>
         </div>
@@ -215,6 +242,10 @@
         <button type="button" class="link-button strong" id="workoutSave">Save</button>
       </div>
       <input id="workoutName" class="name-input" type="text" maxlength="80" placeholder="Workout name" aria-label="Workout name" />
+      <button id="editorStartButton" class="primary-button wide start-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+        Start workout
+      </button>
       <div id="exerciseList" class="exercise-cards"></div>
       <button id="addExerciseButton" class="secondary-button wide add-exercise" type="button">+ Add exercise</button>
       <button id="deleteWorkoutButton" class="link-button danger delete-workout" type="button">Delete workout</button>
@@ -232,11 +263,63 @@
       <div id="exercisePicker" class="picker"></div>
     </dialog>
 
+    <!-- Home → Start workout: which one -->
+    <dialog id="startDialog" class="sheet">
+      <div class="sheet-head">
+        <h2>Start a workout</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p class="muted small" id="startNoPlans">No plans yet: create one under Workouts, or start empty.</p>
+      <div id="startList" class="choice-list"></div>
+    </dialog>
+
+    <!-- The running workout (session.js) -->
+    <dialog id="sessionDialog" class="sheet full">
+      <div class="sheet-head sticky session-head">
+        <button type="button" class="icon-button" id="sessionMinimize" aria-label="Minimize (the workout keeps running)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        <div class="session-title">
+          <div class="session-clock" data-clock>0:00</div>
+          <div class="muted small" id="sessionStarted"></div>
+        </div>
+        <button type="button" class="primary-button finish-button" id="sessionFinish">Finish</button>
+      </div>
+      <h2 class="session-name" id="sessionName"></h2>
+      <p class="session-live" id="sessionLive"></p>
+      <div id="sessionExercises" class="exercise-cards"></div>
+      <button id="sessionAddExercise" class="secondary-button wide add-exercise" type="button">+ Add exercise</button>
+      <button id="sessionDiscard" class="link-button danger delete-workout" type="button">Discard workout</button>
+    </dialog>
+
+    <!-- After Finish, or a workout from History -->
+    <dialog id="summaryDialog" class="sheet">
+      <div class="sheet-head">
+        <h2 id="summaryHeading"></h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="summary-title" id="summaryTitle"></div>
+      <p class="muted small summary-when" id="summaryWhen"></p>
+      <div class="summary-stats" id="summaryStats"></div>
+      <div class="summary-exercises" id="summaryExercises"></div>
+      <div class="summary-actions">
+        <button id="summaryUpdatePlan" class="secondary-button wide" type="button"></button>
+        <button class="primary-button wide" type="button" data-close>Done</button>
+        <button id="summaryDelete" class="link-button danger" type="button">Delete from history</button>
+      </div>
+    </dialog>
+
     <!-- popover: shows above open sheets too -->
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.001" defer></script>
-    <script src="workouts.js?v=0.00.001" defer></script>
+    <script src="app.js?v=0.00.002" defer></script>
+    <script src="exercises.js?v=0.00.002" defer></script>
+    <script src="workouts.js?v=0.00.002" defer></script>
+    <script src="session.js?v=0.00.002" defer></script>
   </body>
 </html>

@@ -1,8 +1,9 @@
 // jim: gym app. Same Supabase project and accounts as traq: logins
 // (auth.users) are shared by all apps, each app keeps its own tables in its
 // own schema (jim's: supabase/schema.sql).
-// This file: login, the pill menu, Home, Profile and settings (weight unit).
-// Workouts: workouts.js.
+// This file: login, the pill menu, Home, Profile and settings (units).
+// Exercises, icons, sets: exercises.js. Workout plans: workouts.js.
+// Running a workout (start / finish), history and Home's numbers: session.js.
 
 const CONFIG = {
   // Supabase project: Project Settings → API. The publishable key is meant to be
@@ -80,12 +81,15 @@ async function loadUsername() {
 
 const displayName = () => username || user?.email?.split("@")[0] || "there";
 
-// ---------- Weight unit ----------
-// Weights are always saved in kilograms; only what you see and type is in your
-// unit, so switching back and forth never changes a saved number.
+// ---------- Units ----------
+// Weights are always saved in kilograms and distances in kilometres; only what
+// you see and type is in your units, so switching back and forth never changes
+// a saved number.
 
 const LB_PER_KG = 2.20462262;
+const KM_PER_MI = 1.609344;
 let unit = store.get("unit") === "lb" ? "lb" : "kg";
+let distanceUnit = store.get("distanceUnit") === "mi" ? "mi" : "km";
 
 // 40 → "40" (kg) or "88.2" (lb); null → ""
 function formatWeight(kg) {
@@ -105,27 +109,51 @@ function parseWeight(text) {
   return Math.round(kg * 1000) / 1000;
 }
 
-function setUnit(next, { save = true } = {}) {
-  if (next !== "kg" && next !== "lb") return;
-  unit = next;
+// 5 → "5" (km) or "3.11" (mi); null → ""
+function formatDistance(km) {
+  if (km == null || !Number.isFinite(km)) return "";
+  const value = distanceUnit === "mi" ? km / KM_PER_MI : km;
+  return String(Math.round(value * 100) / 100);
+}
+
+// What was typed (in your unit) → kilometres, or null when empty. undefined = not a number.
+function parseDistance(text) {
+  const clean = String(text).trim().replace(",", ".");
+  if (!clean) return null;
+  const value = Number(clean);
+  if (!Number.isFinite(value) || value < 0 || value > 10000) return undefined;
+  const km = distanceUnit === "mi" ? value * KM_PER_MI : value;
+  return Math.round(km * 10000) / 10000;
+}
+
+// settings: { unit, distanceUnit } (either or both)
+function setUnits(settings, { save = true } = {}) {
+  if (settings.unit === "kg" || settings.unit === "lb") unit = settings.unit;
+  if (settings.distanceUnit === "km" || settings.distanceUnit === "mi") distanceUnit = settings.distanceUnit;
   store.set("unit", unit);
+  store.set("distanceUnit", distanceUnit);
   renderUnit();
   if (save) saveSettings();
-  if (typeof onUnitChange === "function") onUnitChange(); // workouts.js
+  if (typeof onUnitChange === "function") onUnitChange(); // workouts.js / session.js
 }
 
 function renderUnit() {
   document.querySelectorAll("#unitSwitch [data-unit]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.unit === unit));
   });
-  // Home mock-up: 12 450 kg
-  $("liftedValue").textContent = Math.round(unit === "lb" ? 12450 * LB_PER_KG : 12450).toLocaleString();
-  $("liftedLabel").textContent = `${unit} lifted`;
+  document.querySelectorAll("#distanceSwitch [data-unit]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.unit === distanceUnit));
+  });
 }
 
 $("unitSwitch").addEventListener("click", (event) => {
   const button = event.target.closest("[data-unit]");
-  if (button) setUnit(button.dataset.unit);
+  if (button) setUnits({ unit: button.dataset.unit });
+});
+
+$("distanceSwitch").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-unit]");
+  if (button) setUnits({ distanceUnit: button.dataset.unit });
 });
 
 // Settings are kept on this device and in the account (jim.user_settings), so
@@ -136,14 +164,14 @@ async function loadSettings() {
     if (!notSetUp(error)) console.error(error);
     return;
   }
-  if (data?.settings?.unit) setUnit(data.settings.unit, { save: false });
+  if (data?.settings) setUnits(data.settings, { save: false });
 }
 
 async function saveSettings() {
   if (!user || !sb) return;
   const { error } = await sb
     .from("user_settings")
-    .upsert({ user_id: user.id, settings: { unit }, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, settings: { unit, distanceUnit }, updated_at: new Date().toISOString() });
   if (error && !notSetUp(error)) console.error(error);
 }
 
@@ -278,6 +306,8 @@ function showView(name) {
   window.scrollTo(0, 0);
 
   if (name === "profile") renderProfile();
+  if (name === "home") renderHome();
+  if (typeof renderBanner === "function") renderBanner(); // session.js
   if (name === "workouts" && typeof renderWorkouts === "function") renderWorkouts(); // workouts.js
 }
 
@@ -286,29 +316,18 @@ $("tabBar").addEventListener("click", (event) => {
   if (tab && tab.dataset.view !== currentView) showView(tab.dataset.view);
 });
 
-// ---------- Home (mock-up) ----------
+// ---------- Home ----------
+// The week and its numbers: session.js (renderHomeStats)
 
 function renderHome() {
+  if (!user) return;
   $("userName").textContent = displayName();
   $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
   const note = $("memberNote");
   note.hidden = !memberStatus || memberStatus === "approved";
   note.textContent = memberNoteText();
-
-  // This week, Monday first; mock: trained Mon, Tue, Thu
-  const days = ["M", "T", "W", "T", "F", "S", "S"];
-  const todayIndex = (new Date().getDay() + 6) % 7;
-  const done = new Set([0, 1, 3]);
-  $("week").replaceChildren(
-    ...days.map((letter, i) => {
-      const day = document.createElement("div");
-      day.className = "day" + (done.has(i) && i <= todayIndex ? " done" : "") + (i === todayIndex ? " today" : "");
-      day.textContent = letter;
-      return day;
-    }),
-  );
-  renderUnit();
+  if (typeof renderHomeStats === "function") renderHomeStats();
 }
 
 const memberNoteText = () =>
@@ -316,7 +335,6 @@ const memberNoteText = () =>
     ? "This account wasn't approved."
     : "Your account is waiting for approval. You can look around, but saving starts once it's approved.";
 
-$("startButton").addEventListener("click", () => showToast("Workout tracking is coming soon 💪"));
 
 // ---------- Profile ----------
 
@@ -370,6 +388,7 @@ async function onSession(session) {
     username = null;
     sessionUserId = null;
     if (typeof resetWorkouts === "function") resetWorkouts(); // workouts.js
+    if (typeof resetSessions === "function") resetSessions(); // session.js
     render();
     return;
   }
@@ -389,6 +408,7 @@ async function onSession(session) {
   renderHome();
   if (currentView === "profile") renderProfile();
   if (typeof loadWorkouts === "function") loadWorkouts(); // workouts.js
+  if (typeof loadSessions === "function") loadSessions(); // session.js
 }
 
 renderUnit();
