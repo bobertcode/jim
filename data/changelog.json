@@ -1,5 +1,14 @@
 [
   {
+    "version": "v0.00.026",
+    "date": "2026-12-26",
+    "changes": [
+      "Home is now in the middle of the menu, with Progress to its left",
+      "New Social page: add friends, answer friend requests and see your friends in one place",
+      "The login screen shows the new cat logo too"
+    ]
+  },
+  {
     "version": "v0.00.025",
     "date": "2026-12-26",
     "changes": [

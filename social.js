@@ -1,5 +1,6 @@
 // Home: a feed of your own workouts and the ones your friends posted. Yours
 // are only visible to you until you post them (here, or in the summary).
+// Social: your friends, friend requests and new sign-ups.
 //
 // Friends, usernames, pictures and sign-up approval are traq's: one list for
 // both apps (traq.friendships, traq.profiles, traq.members). The database
@@ -101,7 +102,7 @@ async function loadMembers() {
   social.members = social.admin ? await withData(shared().rpc("list_members")) : [];
 }
 
-// Everything for the feed and the number on the Home tab
+// Everything for Home, Social and the number on the Social tab
 let socialLoading = null;
 function loadSocial() {
   if (!sb || !user || memberStatus !== "approved") return Promise.resolve();
@@ -131,19 +132,20 @@ function loadSocial() {
   })().finally(() => {
     socialLoading = null;
     renderSocialBadge();
-    renderFeed();
+    renderHome();
   });
   return socialLoading;
 }
 
 const waitingMembers = () => social.members.filter((member) => member.status === "pending");
+const sentRequests = () => social.friendships.filter((item) => item.status === "pending" && item.requester === user?.id);
 const receivedRequests = () => social.friendships.filter((item) => item.status === "pending" && item.addressee === user?.id);
 
 function renderSocialBadge() {
   const count = user ? receivedRequests().length + waitingMembers().length : 0;
   $("socialBadge").hidden = count === 0;
   $("socialBadge").textContent = String(count);
-  document.querySelector('.tab[data-view="home"]').setAttribute("aria-label", count ? `Home, ${count} waiting for you` : "Home");
+  document.querySelector('.tab[data-view="social"]').setAttribute("aria-label", count ? `Social, ${count} waiting for you` : "Social");
   const waiting = waitingMembers().length;
   $("openSignups").hidden = !social.admin;
   $("signupCount").textContent = waiting ? `${waiting} waiting` : "None waiting";
@@ -168,66 +170,64 @@ function feedItems() {
   return [...social.posts.filter((post) => !own.has(post.id)), ...sessions.map(ownPost)].filter((item) => time(item) >= from).sort((a, b) => time(b) - time(a));
 }
 
+// The note, "Loading…" or the content of a page; true when the content shows
+function pageReady(page, ready, extraNote = "") {
+  const approved = memberStatus === "approved";
+  const note = memberStatus && !approved ? memberNoteText() : social.failed ? `Could not load your friends: ${social.failed}` : extraNote;
+  const show = approved && ready && (social.loaded || Boolean(social.failed));
+  $(`${page}Note`).hidden = !note;
+  $(`${page}Note`).textContent = note;
+  $(`${page}Content`).hidden = !show;
+  $(`${page}Loading`).hidden = show || (Boolean(memberStatus) && !approved);
+  return show;
+}
+
 let feedShown = ""; // what the page shows, so a refresh without news leaves it alone
 function renderFeed() {
   if (currentView !== "home" || !user) return;
-  const approved = memberStatus === "approved";
-  const note =
-    memberStatus && !approved
-      ? memberNoteText()
-      : social.failed
-        ? `Could not load your friends' posts: ${social.failed}`
-        : approved && social.loaded && !username
-          ? "Choose a username so your friends can find you."
-          : "";
-  $("socialNote").hidden = !note;
-  $("socialNote").textContent = note;
-  $("socialUsername").hidden = Boolean(username) || !note || Boolean(social.failed);
-  $("openAddFriend").hidden = !approved;
   // Both parts, so cards don't jump in above the ones you're reading
-  const ready = approved && !["idle", "loading"].includes(sessionsState) && (social.loaded || Boolean(social.failed));
-  $("socialContent").hidden = !ready;
-  $("socialLoading").hidden = ready || (Boolean(memberStatus) && !approved);
-  if (!ready) {
+  if (!pageReady("home", !["idle", "loading"].includes(sessionsState))) {
     feedShown = "";
     return;
   }
 
-  const state = JSON.stringify([social.friendships, [...social.people.values()], social.posts, social.more, social.shown, sessions, waitingMembers(), username, avatarUrl, unit, distanceUnit]);
+  const state = JSON.stringify([social.friendships, [...social.people.values()], social.posts, social.more, social.shown, sessions, username, avatarUrl, unit, distanceUnit]);
   if (state === feedShown) return;
   feedShown = state;
-
-  // For you, the admin: new accounts
-  const waiting = waitingMembers();
-  $("socialSignups").hidden = !waiting.length;
-  $("socialSignupsText").textContent = waiting.length === 1 ? "1 new account is waiting" : `${waiting.length} new accounts are waiting`;
-
-  const received = receivedRequests();
-  $("requestsBox").hidden = !received.length;
-  $("requestList").replaceChildren(...received.map((item) => personRow(personOf(otherOf(item)))));
-
-  const friends = friendIds()
-    .map(personOf)
-    .sort((a, b) => personName(a).localeCompare(personName(b)));
-  $("friendStrip").hidden = !friends.length;
-  $("friendStrip").replaceChildren(
-    ...friends.map((person) =>
-      el(
-        "button",
-        { type: "button", className: "friend", onclick: () => openPerson(person.id) },
-        avatar(person, "large"),
-        el("span", { textContent: personName(person) }),
-      ),
-    ),
-  );
 
   const items = feedItems();
   $("feed").replaceChildren(...items.slice(0, social.shown).map(postCard));
   $("feedMore").hidden = !social.more && items.length <= social.shown;
   $("feedEmpty").hidden = items.length > 0;
-  $("feedEmptyText").textContent = friends.length
+  $("feedEmptyText").textContent = friendIds().length
     ? "Finish a workout and it shows up here, next to your friends' posts."
-    : "Finish a workout and it shows up here. Add friends by their username to see theirs too.";
+    : "Finish a workout and it shows up here. Add friends on the Social page to see theirs too.";
+}
+
+// Social: new accounts (admins), friend requests and your friends
+function renderFriends() {
+  if (currentView !== "social" || !user) return;
+  const needsName = memberStatus === "approved" && social.loaded && !social.failed && !username;
+  $("socialUsername").hidden = !needsName;
+  $("openAddFriend").hidden = memberStatus !== "approved";
+  if (!pageReady("social", true, needsName ? "Choose a username so your friends can find you." : "")) return;
+
+  const waiting = waitingMembers();
+  $("socialSignups").hidden = !waiting.length;
+  $("socialSignupsText").textContent = waiting.length === 1 ? "1 new account is waiting" : `${waiting.length} new accounts are waiting`;
+
+  const fill = (box, list, people, row) => {
+    $(box).hidden = !people.length;
+    $(list).replaceChildren(...people.map(row));
+  };
+  const people = (requests) => requests.map((item) => personOf(otherOf(item)));
+  const friends = friendIds()
+    .map(personOf)
+    .sort((a, b) => personName(a).localeCompare(personName(b)));
+  fill("requestsBox", "requestList", people(receivedRequests()), personRow);
+  fill("friendsBox", "friendList", friends, friendRow);
+  fill("sentBox", "sentList", people(sentRequests()), personRow);
+  $("friendsEmpty").hidden = Boolean(social.friendships.length) || !social.loaded;
 }
 
 $("feedMore").addEventListener("click", async (event) => {
@@ -361,7 +361,7 @@ async function postWorkout(session) {
   const button = $("summaryPost");
   button.disabled = true;
   if ((await saveDescription()) && (await setPosted(session.id, new Date().toISOString(), "Could not post it."))) {
-    showToast(friendIds().length ? "Posted. Your friends can see it now." : "Posted. Add friends on Home so they can see it.");
+    showToast(friendIds().length ? "Posted. Your friends can see it now." : "Posted. Add friends on Social so they can see it.");
   }
   button.disabled = false;
 }
@@ -404,6 +404,20 @@ const personRow = (person) =>
     relationButtons(person.id),
   );
 
+// Tap a friend for their profile and posts
+const friendRow = (person) =>
+  el(
+    "div",
+    { className: "person-row" },
+    el(
+      "button",
+      { type: "button", className: "post-open", onclick: () => openPerson(person.id) },
+      avatar(person),
+      el("strong", { className: "person-name", textContent: personName(person) }),
+      icon(ICONS.chevron),
+    ),
+  );
+
 async function friendsChanged() {
   await socialLoading;
   await loadSocial();
@@ -444,7 +458,7 @@ $("openAddFriend").addEventListener("click", () => {
 });
 
 function renderFriendSearch() {
-  const sent = social.friendships.filter((item) => item.status === "pending" && item.requester === user.id);
+  const sent = sentRequests();
   const list = social.results || sent.map((item) => personOf(otherOf(item)));
   $("friendStatus").textContent = social.results
     ? list.length
@@ -549,7 +563,7 @@ $("usernameForm").addEventListener("submit", (event) => {
     }
     username = name;
     $("usernameDialog").close();
-    if (currentView === "home") renderHome();
+    renderHome();
     if (currentView === "profile") renderProfile();
     showToast("Username saved.");
     const next = afterUsername;

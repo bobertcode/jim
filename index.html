@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=2" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.025" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.026" />
   </head>
 
   <body class="locked">
@@ -37,7 +37,7 @@
     <!-- Logged out: log in or sign up first. Same accounts as traq (one Supabase project) -->
     <section id="authGate" class="auth-gate">
       <header class="brand">
-        <svg class="brand-logo logo" viewBox="0 0 512 512" width="112" height="112" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1f2937"/><g transform="rotate(-30 256 256)" fill="currentColor"><rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/><rect x="96" y="166" width="52" height="180" rx="18"/><rect x="364" y="166" width="52" height="180" rx="18"/><rect x="56" y="196" width="44" height="120" rx="16"/><rect x="412" y="196" width="44" height="120" rx="16"/></g></svg>
+        <img class="brand-logo" src="./icons/icon.svg?v=2" width="112" height="112" alt="" />
         <h1 class="brand-title">jim</h1>
         <p class="brand-slogan">lift. log. repeat.</p>
       </header>
@@ -93,31 +93,15 @@
 
       <!-- ---------- Home: your workouts and your friends' posts (social.js) ---------- -->
       <section id="homeView" class="view">
-        <div class="view-head">
-          <h1 class="view-title">Home</h1>
-          <button id="openAddFriend" class="add-button" type="button" aria-haspopup="dialog" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            Add friend
-          </button>
-        </div>
-        <p id="socialNote" class="note" hidden></p>
-        <button id="socialUsername" class="secondary-button wide social-username" type="button" hidden>Choose a username</button>
-        <p id="socialLoading" class="muted" role="status" hidden>Loading…</p>
-        <div id="socialContent" hidden>
-          <button id="socialSignups" class="card signup-card" type="button" aria-haspopup="dialog" hidden>
-            <span><strong id="socialSignupsText"></strong><span class="muted small">Tap to approve or decline</span></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-          </button>
-          <section id="requestsBox" hidden>
-            <h2 class="section-title">Friend requests</h2>
-            <div class="card" id="requestList"></div>
-          </section>
-          <div id="friendStrip" class="friend-strip" role="group" aria-label="Your friends" hidden></div>
+        <h1 class="view-title">Home</h1>
+        <p id="homeNote" class="note" hidden></p>
+        <p id="homeLoading" class="muted" role="status" hidden>Loading…</p>
+        <div id="homeContent" hidden>
           <div id="feed" class="feed"></div>
           <button id="feedMore" class="secondary-button wide" type="button" hidden>Show older posts</button>
           <div id="feedEmpty" class="empty" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4a6.5 6.5 0 0 1 3 5.6" /></svg>
-            <p><strong id="feedEmptyTitle"></strong></p>
+            <p><strong>No workouts yet</strong></p>
             <p class="muted" id="feedEmptyText"></p>
           </div>
         </div>
@@ -163,6 +147,43 @@
 
         <h2 class="section-title" id="historyTitle" hidden>History</h2>
         <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- ---------- Social: your friends (social.js) ---------- -->
+      <section id="socialView" class="view" hidden>
+        <div class="view-head">
+          <h1 class="view-title">Social</h1>
+          <button id="openAddFriend" class="add-button" type="button" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Add friend
+          </button>
+        </div>
+        <p id="socialNote" class="note" hidden></p>
+        <button id="socialUsername" class="secondary-button wide social-username" type="button" hidden>Choose a username</button>
+        <p id="socialLoading" class="muted" role="status" hidden>Loading…</p>
+        <div id="socialContent" hidden>
+          <button id="socialSignups" class="card signup-card" type="button" aria-haspopup="dialog" hidden>
+            <span><strong id="socialSignupsText"></strong><span class="muted small">Tap to approve or decline</span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+          <section id="requestsBox" hidden>
+            <h2 class="section-title">Friend requests</h2>
+            <div class="card" id="requestList"></div>
+          </section>
+          <section id="friendsBox" hidden>
+            <h2 class="section-title">Friends</h2>
+            <div class="card" id="friendList"></div>
+          </section>
+          <section id="sentBox" hidden>
+            <h2 class="section-title">Requests you sent</h2>
+            <div class="card" id="sentList"></div>
+          </section>
+          <div id="friendsEmpty" class="empty" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4a6.5 6.5 0 0 1 3 5.6" /></svg>
+            <p><strong>No friends yet</strong></p>
+            <p class="muted">Tap Add friend and search for their username. Then you see each other's posted workouts on Home.</p>
+          </div>
+        </div>
       </section>
 
       <!-- ---------- Profile & settings ---------- -->
@@ -371,14 +392,6 @@
 
     <!-- Pill menu: liquid glass, like traq's -->
     <nav class="tab-bar" id="tabBar" aria-label="Main" hidden>
-      <button class="tab active" type="button" data-view="home" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 11.5 12 4l9 7.5" />
-          <path d="M5 10v10h14V10" />
-        </svg>
-        <span>Home</span>
-        <b class="tab-badge" id="socialBadge" hidden></b>
-      </button>
       <button class="tab" type="button" data-view="workouts">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
@@ -392,6 +405,21 @@
           <path d="M15 7h4v4" />
         </svg>
         <span>Progress</span>
+      </button>
+      <button class="tab active" type="button" data-view="home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11.5 12 4l9 7.5" />
+          <path d="M5 10v10h14V10" />
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="tab" type="button" data-view="social">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4a6.5 6.5 0 0 1 3 5.6" />
+        </svg>
+        <span>Social</span>
+        <b class="tab-badge" id="socialBadge" hidden></b>
       </button>
       <button class="tab" type="button" data-view="profile">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -640,13 +668,13 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.025" defer></script>
-    <script src="icons.js?v=0.00.025" defer></script>
-    <script src="exercises.js?v=0.00.025" defer></script>
-    <script src="workouts.js?v=0.00.025" defer></script>
-    <script src="gyms.js?v=0.00.025" defer></script>
-    <script src="session.js?v=0.00.025" defer></script>
-    <script src="progress.js?v=0.00.025" defer></script>
-    <script src="social.js?v=0.00.025" defer></script>
+    <script src="app.js?v=0.00.026" defer></script>
+    <script src="icons.js?v=0.00.026" defer></script>
+    <script src="exercises.js?v=0.00.026" defer></script>
+    <script src="workouts.js?v=0.00.026" defer></script>
+    <script src="gyms.js?v=0.00.026" defer></script>
+    <script src="session.js?v=0.00.026" defer></script>
+    <script src="progress.js?v=0.00.026" defer></script>
+    <script src="social.js?v=0.00.026" defer></script>
   </body>
 </html>

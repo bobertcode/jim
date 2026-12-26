@@ -561,9 +561,9 @@ main {
     inset 0 1px 0 rgb(255 255 255 / 15%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  /* The active tab is 1.25× as wide: 3 tabs + 1.25 = 4.25 shares of the width
-     left after the 5px padding on each side and the 3 gaps of 2px */
-  --tab-share: calc((100% - 16px) / 4.25); /* 4 tabs, 3 gaps; the active one is 1.25 wide */
+  /* The active tab is 1.25× as wide: 4 tabs + 1.25 = 5.25 shares of the width
+     left after the 5px padding on each side and the 4 gaps of 2px */
+  --tab-share: calc((100% - 18px) / 5.25);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -640,6 +640,13 @@ main {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Very small phones: five names still fit */
+@media (max-width: 359px) {
+  .tab {
+    font-size: 10.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2392,10 +2399,6 @@ button.gym-row:active {
 }
 
 /* The logo follows the colour */
-.logo {
-  color: var(--accent);
-}
-
 /* ---------- Exercise cards: icon without a tile, all sets done, just moved ---------- */
 
 .exercise-head .exercise-badge.round {
@@ -2878,42 +2881,6 @@ button.gym-row:active {
   stroke-linejoin: round;
 }
 
-/* Your friends: a row that scrolls sideways, out to the screen's edges */
-.friend-strip {
-  display: flex;
-  gap: 6px;
-  margin: 0 -16px 16px;
-  padding: 0 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.friend-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.friend {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 80px;
-  padding: 4px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font-size: 13px;
-}
-
-.friend > span:last-child {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* A post */
 .post {
   position: relative;
@@ -3030,6 +2997,18 @@ dialog .post {
   flex: 1 1 120px;
 }
 
+.person-row .post-open > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .person-name {
   min-width: 0;
   overflow: hidden;
@@ -3144,6 +3123,6 @@ textarea:focus {
 }
 
 /* These set their own display, which would win over the hidden attribute */
-:is(.friend-strip, .signup-card, .summary-posted, .tab-badge)[hidden] {
+:is(.signup-card, .summary-posted, .tab-badge)[hidden] {
   display: none;
 }

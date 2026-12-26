@@ -217,18 +217,9 @@ let gyms = normalizeGyms(store.get("gyms"));
 
 let colourTarget = null; // what the palette is open for: a muscle group, or null = the app
 
-// The app's logo (also the browser tab icon) in a colour
-const logoSvg = (color) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1f2937"/>` +
-  `<g transform="rotate(-30 256 256)" fill="${color}"><rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/>` +
-  `<rect x="96" y="166" width="52" height="180" rx="18"/><rect x="364" y="166" width="52" height="180" rx="18"/>` +
-  `<rect x="56" y="196" width="44" height="120" rx="16"/><rect x="412" y="196" width="44" height="120" rx="16"/></g></svg>`;
-
 function applyAccent() {
   const color = accentColor(accent);
   document.documentElement.style.setProperty("--accent", color);
-  const favicon = document.querySelector('link[rel="icon"]');
-  if (favicon) favicon.href = `data:image/svg+xml,${encodeURIComponent(logoSvg(color))}`;
   document.querySelectorAll("#swatches .swatch").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.accent === (colourTarget ? groupColour(colourTarget) : accent)));
   });
@@ -514,7 +505,7 @@ $("signOutButton").addEventListener("click", async () => {
 
 // ---------- Pill menu ----------
 
-const VIEWS = ["home", "workouts", "progress", "profile"];
+const VIEWS = ["workouts", "progress", "home", "social", "profile"];
 let currentView = "home";
 
 function showView(name) {
@@ -536,7 +527,7 @@ function showView(name) {
   $("app").scrollTop = 0; // main scrolls, not the page (style.css)
 
   if (name === "profile") renderProfile();
-  if (name === "home") {
+  if (name === "home" || name === "social") {
     renderHome();
     if (typeof loadSocial === "function") loadSocial(); // anything new?
   }
@@ -550,11 +541,13 @@ $("tabBar").addEventListener("click", (event) => {
   if (tab && tab.dataset.view !== currentView) showView(tab.dataset.view);
 });
 
-// ---------- Home ----------
-// The feed: social.js
+// ---------- Home and Social ----------
+// The feed and your friends: social.js. Each only draws when its page is open.
 
 function renderHome() {
-  if (user && typeof renderFeed === "function") renderFeed();
+  if (!user || typeof renderFeed !== "function") return;
+  renderFeed();
+  renderFriends();
 }
 
 const memberNoteText = () =>
