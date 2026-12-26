@@ -1,5 +1,12 @@
 [
   {
+    "version": "v0.00.022",
+    "date": "2026-12-26",
+    "changes": [
+      "Over 100 comparisons instead of 28: from eggs, sloths and suits of armour to polar bears and blue whales, and from bowling lanes and the Berlin TV Tower to trips to space"
+    ]
+  },
+  {
     "version": "v0.00.021",
     "date": "2026-12-26",
     "changes": [
