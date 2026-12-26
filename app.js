@@ -574,11 +574,11 @@ const currentBmi = () => {
 };
 
 function bmiInfo(bmi) {
-  if (bmi < 16) return { tone: "bad", label: "Very underweight" };
-  if (bmi < 18.5) return { tone: "warn", label: "Underweight" };
-  if (bmi < 25) return { tone: "good", label: "Normal" };
-  if (bmi < 30) return { tone: "warn", label: "Overweight" };
-  return { tone: "bad", label: "Obese" };
+  if (bmi < 16) return { tone: "bad", label: "Dangerously low. Eat more, starting today" };
+  if (bmi < 18.5) return { tone: "warn", label: "Too low. Time to eat and build muscle" };
+  if (bmi < 25) return { tone: "good", label: "Good" };
+  if (bmi < 30) return { tone: "warn", label: "Too high. Time to turn it around" };
+  return { tone: "bad", label: "Dangerously high. Start changing it today" };
 }
 
 const bmiPercent = (value) => Math.min(Math.max(((value - BMI_MIN) / (BMI_MAX - BMI_MIN)) * 100, 2), 98);
@@ -592,9 +592,9 @@ function bmiGauge(bmi) {
   wrap.innerHTML = `
     <div class="bmi-head">
       <span class="bmi-value">${value}</span>
-      <span class="bmi-text"><span class="bmi-label">${label}</span><span class="muted small">BMI · normal is 18.5–25</span></span>
+      <span class="bmi-text"><span class="bmi-label">${label}</span><span class="muted small">BMI · good is 18.5–25</span></span>
     </div>
-    <div class="bmi-track" role="img" aria-label="BMI ${value}: ${label}. Normal is 18.5 to 25.">
+    <div class="bmi-track" role="img" aria-label="BMI ${value}: ${label}. Good is 18.5 to 25.">
       <span class="bmi-marker"></span>
     </div>
     <div class="bmi-scale" aria-hidden="true">

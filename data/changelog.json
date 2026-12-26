@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.00.015",
+    "date": "2026-12-26",
+    "changes": [
+      "BMI: the healthy range is now called Good, and the other ranges say clearly that it's time to change something",
+      "Exercise cards: the animal in the background is much bigger"
+    ]
+  },
+  {
     "version": "v0.00.014",
     "date": "2026-12-26",
     "changes": [
