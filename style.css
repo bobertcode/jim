@@ -186,6 +186,16 @@ body:not(.locked) {
   overflow: hidden;
 }
 
+/* iPhone home screen (class set by app.js): iOS draws nothing below the end of
+   the page, and thinks the screen is shorter than it is. So the page must be as
+   tall as the real screen, and must not be clipped with overflow: hidden. */
+html.home-screen:has(body),
+html.home-screen body:not(.locked) {
+  height: var(--app-height);
+  overflow: visible;
+  overscroll-behavior: none;
+}
+
 main {
   position: fixed;
   inset: 0 0 auto;

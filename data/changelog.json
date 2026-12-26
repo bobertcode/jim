@@ -1,5 +1,12 @@
 [
   {
+    "version": "v0.00.012",
+    "date": "2026-12-26",
+    "changes": [
+      "iPhone: another fix for the pill menu and pages being cut off at the bottom of the screen"
+    ]
+  },
+  {
     "version": "v0.00.011",
     "date": "2026-12-26",
     "changes": [

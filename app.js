@@ -28,9 +28,11 @@ function fitScreen() {
   // screen.width/height don't turn with the phone; the page's width does.
   // Any other width: a split screen on iPad, which has no such strip
   const height = innerWidth === short ? long : innerWidth === long ? short : 0;
-  const root = document.documentElement.style;
-  if (navigator.standalone === true && height) root.setProperty("--app-height", `${height}px`);
-  else root.removeProperty("--app-height");
+  const root = document.documentElement;
+  const homeScreen = navigator.standalone === true && height > 0;
+  root.classList.toggle("home-screen", homeScreen);
+  if (homeScreen) root.style.setProperty("--app-height", `${height}px`);
+  else root.style.removeProperty("--app-height");
 }
 fitScreen();
 addEventListener("resize", fitScreen);
