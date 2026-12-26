@@ -1210,7 +1210,7 @@ input.invalid {
   margin-top: 6px;
 }
 
-/* The number in a comparison: bold and brighter than its text */
+/* "5 beavers" in a comparison: bold and brighter than the words around it */
 :is(.like, .lifted-row) b {
   color: var(--text);
   font-weight: 750;

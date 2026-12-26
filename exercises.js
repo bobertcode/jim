@@ -423,14 +423,12 @@ function compareTo(things, total, seed = "") {
   // Nothing fits: as few as possible when it's huge, else the closest
   const last = options.at(-1);
   const { thing, count } = good.length ? good[pick % good.length] : last.count > 25 ? last : options.reduce((a, b) => (b.off < a.off ? b : a));
-  const number = count.toLocaleString();
-  const what = count === 1 ? thing.one : thing.many;
-  return { emoji: thing.emoji, number, what, text: `${number} ${what}` };
+  return { emoji: thing.emoji, text: `${count.toLocaleString()} ${count === 1 ? thing.one : thing.many}` };
 }
 
-// "About 5 corgis per rep" with the 5 in bold
+// "About 5 corgis per rep" with "5 corgis" in bold
 const likeText = (className, before, like, after = "") =>
-  el("span", { className }, `${before} `, el("b", { textContent: like.number }), ` ${like.what}${after}`);
+  el("span", { className }, `${before} `, el("b", { textContent: like.text }), after);
 
 // done: from exerciseTotals or totals → what one rep, all the weight and all
 // the distance are like: [{ kind: "rep" | "weight" | "distance", amount, emoji, text }].
@@ -454,7 +452,7 @@ function likeLine(done, seed) {
     "span",
     { className: "like-line muted small" },
     ...likes.map((like) =>
-      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), likeText("", "About", like, { rep: " per rep", weight: " in total", distance: "" }[like.kind])),
+      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), likeText("", "About", like, { rep: " per\u00a0rep", weight: " in\u00a0total", distance: "" }[like.kind])),
     ),
   );
 }
