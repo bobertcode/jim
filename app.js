@@ -19,6 +19,22 @@ const CONFIG = {
 
 const $ = (id) => document.getElementById(id);
 
+// Opened from the iPhone home screen, iOS reports a page that is shorter than
+// the screen, which leaves an empty strip at the bottom. Use the real screen
+// height there (--app-height in style.css). navigator.standalone is iOS only.
+function fitScreen() {
+  const short = Math.min(screen.width, screen.height);
+  const long = Math.max(screen.width, screen.height);
+  // screen.width/height don't turn with the phone; the page's width does.
+  // Any other width: a split screen on iPad, which has no such strip
+  const height = innerWidth === short ? long : innerWidth === long ? short : 0;
+  const root = document.documentElement.style;
+  if (navigator.standalone === true && height) root.setProperty("--app-height", `${height}px`);
+  else root.removeProperty("--app-height");
+}
+fitScreen();
+addEventListener("resize", fitScreen);
+
 // traq runs on the same site, so the browser storage is shared: jim's keys
 // start with "jim." to stay apart
 const store = {

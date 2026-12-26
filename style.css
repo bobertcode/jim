@@ -166,7 +166,11 @@ input:focus {
   --tab-height: 66px; /* the floating pill menu */
   --tab-gap: 12px; /* between the pill menu and what's around it */
   /* From the screen edge: as low as possible, just clear of the iPhone home bar */
-  --tab-bottom: max(var(--tab-gap), calc(env(safe-area-inset-bottom) - 10px));
+  --tab-bottom: max(var(--tab-gap), calc(env(safe-area-inset-bottom) - 16px));
+  /* The real screen height. On the iPhone home screen app.js sets it in px, as
+     iOS reports a page that is too short there (by the status bar) */
+  --app-height: 100%;
+  --screen-end: calc(100% - var(--app-height)); /* "bottom: 0" of the real screen */
   --accent: #38bdf8; /* set by app.js from your choice */
   --accent-text: color-mix(in srgb, var(--accent) 55%, white); /* text on dark */
   --accent-soft: color-mix(in srgb, var(--accent) 16%, #111827); /* tinted tiles */
@@ -184,7 +188,8 @@ body:not(.locked) {
 
 main {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: var(--app-height);
   overflow: hidden auto;
   overscroll-behavior: contain;
   /* 560px wide, centred, with the scrollbar at the screen edge. Room at the
@@ -443,7 +448,7 @@ main {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--tab-bottom);
+  bottom: calc(var(--screen-end) + var(--tab-bottom));
   z-index: 10;
   display: flex;
   gap: 2px;
@@ -597,7 +602,7 @@ main {
 .fab {
   position: fixed;
   right: max(20px, calc((100% - 560px) / 2 + 16px));
-  bottom: calc(var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + 6px);
+  bottom: calc(var(--screen-end) + var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + 6px);
   z-index: 9;
   display: grid;
   place-items: center;
@@ -643,6 +648,8 @@ dialog.sheet[open] {
 }
 
 dialog::backdrop {
+  bottom: var(--screen-end, 0);
+  height: auto;
   background: rgb(0 0 0 / 65%);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -710,6 +717,7 @@ dialog::backdrop {
   dialog.sheet {
     width: 100%;
     max-width: 100%;
+    bottom: var(--screen-end);
     margin: auto 0 0;
     border-width: 1px 0 0;
     border-radius: 22px 22px 0 0;
@@ -717,8 +725,8 @@ dialog::backdrop {
   }
 
   dialog.sheet.full {
-    height: 100dvh;
-    max-height: 100dvh;
+    height: var(--app-height);
+    max-height: var(--app-height);
     border: 0;
     border-radius: 0;
   }
@@ -1246,7 +1254,7 @@ dialog.picker-sheet[open] {
 
 /* The toast sits above the pill menu (a popover: undo the browser's centring) */
 .toast {
-  inset: auto auto calc(var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + 8px) 50%;
+  inset: auto auto calc(var(--screen-end) + var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + 8px) 50%;
   margin: 0;
   border: 0;
 }

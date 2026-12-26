@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.00.011",
+    "date": "2026-12-26",
+    "changes": [
+      "iPhone: pages and sheets now reach the very bottom of the screen, without the cut-off strip",
+      "The pill menu sits lower, just above the home bar"
+    ]
+  },
+  {
     "version": "v0.00.010",
     "date": "2026-12-26",
     "changes": [
