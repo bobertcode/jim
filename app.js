@@ -166,6 +166,8 @@ function applyAccent() {
   document.querySelectorAll("#swatches .swatch").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.accent === accent));
   });
+  const name = ACCENTS.find((item) => item.id === accent)?.name || "";
+  if ($("accentName")) $("accentName").textContent = name;
 }
 
 $("swatches").replaceChildren(
@@ -177,12 +179,22 @@ $("swatches").replaceChildren(
     button.title = item.name;
     button.setAttribute("aria-label", item.name);
     button.style.setProperty("--swatch", item.color);
-    button.addEventListener("click", () => setPreferences({ accent: item.id }));
+    button.innerHTML = `<span class="swatch-dot" aria-hidden="true"></span><span class="swatch-name">${item.name}</span>`;
+    button.addEventListener("click", () => {
+      setPreferences({ accent: item.id });
+      // Let the ring show on the new colour, then close
+      setTimeout(() => $("colourDialog").close(), 260);
+    });
     return button;
   }),
 );
 
 applyAccent();
+
+$("openColours").addEventListener("click", () => {
+  $("colourDialog").showModal();
+  $("swatches").querySelector('[aria-pressed="true"]')?.focus();
+});
 
 // ---------- Saving preferences ----------
 
@@ -453,6 +465,51 @@ function renderProfile() {
   checkConnection();
 }
 
+// ---------- BMI ----------
+// The scale runs from 14 to 40; the coloured bands are the usual ranges:
+// under 16 and 30+ red, 16–18.5 and 25–30 orange, 18.5–25 green.
+const BMI_MIN = 14;
+const BMI_MAX = 40;
+
+const currentBmi = () => {
+  const last = latestWeight();
+  return last && bodyData.heightCm ? last.kg / (bodyData.heightCm / 100) ** 2 : null;
+};
+
+function bmiInfo(bmi) {
+  if (bmi < 16) return { tone: "bad", label: "Very underweight" };
+  if (bmi < 18.5) return { tone: "warn", label: "Underweight" };
+  if (bmi < 25) return { tone: "good", label: "Normal" };
+  if (bmi < 30) return { tone: "warn", label: "Overweight" };
+  return { tone: "bad", label: "Obese" };
+}
+
+const bmiPercent = (value) => Math.min(Math.max(((value - BMI_MIN) / (BMI_MAX - BMI_MIN)) * 100, 2), 98);
+
+// The number in its colour, a label, and a coloured bar with a marker
+function bmiGauge(bmi) {
+  const { tone, label } = bmiInfo(bmi);
+  const value = (Math.round(bmi * 10) / 10).toFixed(1);
+  const wrap = document.createElement("div");
+  wrap.className = `bmi tone-${tone}`;
+  wrap.innerHTML = `
+    <div class="bmi-head">
+      <span class="bmi-value">${value}</span>
+      <span class="bmi-text"><span class="bmi-label">${label}</span><span class="muted small">BMI · normal is 18.5–25</span></span>
+    </div>
+    <div class="bmi-track" role="img" aria-label="BMI ${value}: ${label}. Normal is 18.5 to 25.">
+      <span class="bmi-marker"></span>
+    </div>
+    <div class="bmi-scale" aria-hidden="true">
+      ${[18.5, 25, 30].map((mark) => `<span style="left: ${bmiPercent(mark)}%">${mark}</span>`).join("")}
+    </div>`;
+  const marker = wrap.querySelector(".bmi-marker");
+  // Slide in from the left edge to the value
+  marker.style.left = "2%";
+  requestAnimationFrame(() => requestAnimationFrame(() => (marker.style.left = `${bmiPercent(bmi)}%`)));
+  return wrap;
+}
+
 // Profile → Body: height and today's weight
 function renderBody() {
   const height = $("heightInput");
@@ -462,6 +519,9 @@ function renderBody() {
   const last = latestWeight();
   if (document.activeElement !== weight) weight.value = last ? formatWeight(last.kg) : "";
   $("weightUnit").textContent = unit;
+  const bmi = currentBmi();
+  $("bmiRow").hidden = !bmi;
+  if (bmi) $("bmiProfile").replaceChildren(bmiGauge(bmi));
   $("weightNote").textContent = last
     ? `Last measured ${new Date(`${last.date}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`
     : "Your weight today";

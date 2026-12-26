@@ -1801,32 +1801,184 @@ dialog.picker-sheet[open] {
   gap: 12px;
 }
 
+/* Profile → Colour: the current colour in the row, the palette in a sheet */
+.setting-label {
+  display: block;
+}
+
+.current-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #1f2937, 0 0 0 3px rgb(255 255 255 / 0.2);
+}
+
+.colour-hint {
+  margin: -4px 0 16px;
+}
+
 .swatches {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+  padding-bottom: 8px;
 }
 
 .swatch {
-  aspect-ratio: 1;
-  width: 100%;
-  max-width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--swatch);
-  justify-self: center;
-  transition: transform 0.15s;
+  background: none;
+  color: #d1d5db;
+  font: inherit;
+  font-size: 12px;
 }
 
-.swatch:active {
+.swatch-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--swatch);
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.swatch:active .swatch-dot {
   transform: scale(0.9);
 }
 
-.swatch[aria-pressed="true"] {
+.swatch[aria-pressed="true"] .swatch-dot {
   box-shadow:
     0 0 0 3px #1f2937,
     0 0 0 5px var(--swatch);
+}
+
+.swatch[aria-pressed="true"] .swatch-name {
+  color: #f9fafb;
+  font-weight: 650;
+}
+
+.swatch:focus-visible {
+  outline: none;
+}
+
+.swatch:focus-visible .swatch-dot {
+  outline: 2px solid #f9fafb;
+  outline-offset: 6px;
+}
+
+/* ---------- BMI: number, label and a coloured scale ---------- */
+
+.bmi {
+  --bmi-good: #22c55e;
+  --bmi-warn: #f59e0b;
+  --bmi-bad: #ef4444;
+  width: 100%;
+}
+
+.bmi.tone-good {
+  --tone: var(--bmi-good);
+  --tone-text: #4ade80;
+}
+
+.bmi.tone-warn {
+  --tone: var(--bmi-warn);
+  --tone-text: #fbbf24;
+}
+
+.bmi.tone-bad {
+  --tone: var(--bmi-bad);
+  --tone-text: #f87171;
+}
+
+.bmi-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bmi-value {
+  color: var(--tone-text);
+  font-size: 30px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.bmi-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bmi-label {
+  color: var(--tone-text);
+  font-weight: 650;
+}
+
+/* 14 … 16 red | … 18.5 orange | … 25 green | … 30 orange | … 40 red */
+.bmi-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--bmi-bad) 0 6.5%,
+    var(--bmi-warn) 8.9% 16.1%,
+    var(--bmi-good) 18.5% 41.1%,
+    var(--bmi-warn) 43.5% 60.3%,
+    var(--bmi-bad) 62.7% 100%
+  );
+}
+
+.bmi-marker {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--tone);
+  border-radius: 50%;
+  background: #f9fafb;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%);
+  transition: left 0.8s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.bmi-scale {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+  color: #9ca3af;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bmi-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.bmi-missing:empty {
+  display: none;
+}
+
+#bmiRow {
+  display: block;
+}
+
+#bmiRow[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bmi-marker {
+    transition: none;
+  }
 }
 
 /* The logo follows the colour */

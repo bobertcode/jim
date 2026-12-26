@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.008" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.009" />
   </head>
 
   <body class="locked">
@@ -167,6 +167,7 @@
         <h2 class="section-title">Body weight</h2>
         <div class="card chart-card">
           <div class="chart-stats" id="bodyStats"></div>
+          <div id="bodyBmi"></div>
           <div class="chart" id="bodyChart"></div>
           <form class="measure-form" id="measureForm" novalidate>
             <label class="value-field">
@@ -247,17 +248,24 @@
               <span class="muted" id="weightUnit">kg</span>
             </label>
           </div>
+          <div class="setting stacked" id="bmiRow" hidden>
+            <div id="bmiProfile"></div>
+          </div>
         </div>
 
         <h2 class="section-title">Settings</h2>
         <div class="card settings">
-          <div class="setting stacked">
-            <div>
-              <div>Colour</div>
-              <div class="muted small">The app's accent colour</div>
-            </div>
-            <div class="swatches" id="swatches" role="group" aria-label="Accent colour"></div>
-          </div>
+          <button id="openColours" class="setting setting-button" type="button" aria-haspopup="dialog">
+            <span>
+              <span class="setting-label">Colour</span>
+              <span class="muted small">The app's accent colour</span>
+            </span>
+            <span class="setting-value">
+              <span class="current-swatch" aria-hidden="true"></span>
+              <span class="muted" id="accentName"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </span>
+          </button>
           <div class="setting">
             <div>
               <div>Weight unit</div>
@@ -388,6 +396,18 @@
     </dialog>
 
     <!-- Every version and what changed (data/changelog.json) -->
+    <!-- Profile → Colour: the palette -->
+    <dialog id="colourDialog" class="sheet">
+      <div class="sheet-head">
+        <h2>Colour</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p class="muted small colour-hint">Buttons, the menu, charts and the animals all take this colour.</p>
+      <div class="swatches" id="swatches" role="group" aria-label="Accent colour"></div>
+    </dialog>
+
     <dialog id="versionDialog" class="sheet">
       <div class="sheet-head">
         <h2>Version history</h2>
@@ -452,11 +472,11 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.008" defer></script>
-    <script src="icons.js?v=0.00.008" defer></script>
-    <script src="exercises.js?v=0.00.008" defer></script>
-    <script src="workouts.js?v=0.00.008" defer></script>
-    <script src="session.js?v=0.00.008" defer></script>
-    <script src="progress.js?v=0.00.008" defer></script>
+    <script src="app.js?v=0.00.009" defer></script>
+    <script src="icons.js?v=0.00.009" defer></script>
+    <script src="exercises.js?v=0.00.009" defer></script>
+    <script src="workouts.js?v=0.00.009" defer></script>
+    <script src="session.js?v=0.00.009" defer></script>
+    <script src="progress.js?v=0.00.009" defer></script>
   </body>
 </html>

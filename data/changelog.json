@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.00.009",
+    "date": "2026-12-26",
+    "changes": [
+      "Settings: Colour is now one row showing your colour; tap it to open the palette and pick a new one",
+      "BMI on a colour scale with a marker: green in the normal range, orange slightly outside, red far outside. The number and label take that colour too (Progress and Profile)"
+    ]
+  },
+  {
     "version": "v0.00.008",
     "date": "2026-12-26",
     "changes": [

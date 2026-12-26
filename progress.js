@@ -257,13 +257,12 @@ function renderBodyProgress() {
   const stats = [];
   stats.push(stat(last ? `${formatWeight(last.kg)} ${unit}` : "–", "now"));
   if (weights.length > 1) stats.push(stat(signed(toUnit(last.kg - first.kg), unit), `since ${shortDate(dateMs(first.date))}`));
-  if (last && bodyData.heightCm) {
-    const bmi = last.kg / (bodyData.heightCm / 100) ** 2;
-    stats.push(stat(String(round1(bmi)), "BMI"));
-  } else {
-    stats.push(stat("–", "BMI (add your height)"));
-  }
   $("bodyStats").replaceChildren(...stats);
+  // BMI: a coloured scale with a marker (app.js: bmiGauge)
+  const bmi = currentBmi();
+  $("bodyBmi").replaceChildren(
+    bmi ? bmiGauge(bmi) : el("p", { className: "muted small bmi-missing", textContent: last ? "Add your height in Profile to see your BMI." : "" }),
+  );
 
   lineChart(
     $("bodyChart"),
