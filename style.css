@@ -165,8 +165,7 @@ input:focus {
 :root {
   --tab-height: 66px; /* the floating pill menu */
   --tab-gap: 12px; /* between the pill menu and what's around it */
-  /* From the screen edge: as low as possible, just clear of the iPhone home bar */
-  --tab-bottom: max(var(--tab-gap), calc(env(safe-area-inset-bottom) - 16px));
+  --tab-bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom)); /* from the screen edge, same as traq */
   /* The real screen height. On the iPhone home screen app.js sets it in px, as
      iOS reports a page that is too short there (by the status bar) */
   --app-height: 100%;
@@ -1274,7 +1273,8 @@ dialog.picker-sheet[open] {
 /* The tile behind an animal; --icon-bg fills the animal's "ko" shapes so
    overlapping lines stay hidden (exercises.js) */
 .exercise-badge {
-  --icon-bg: var(--accent-soft);
+  /* --icon-color: the muscle group's colour (exercises.js: paintGroup) */
+  --icon-bg: color-mix(in srgb, var(--icon-color, var(--accent)) 16%, #111827);
   display: grid;
   place-items: center;
   width: 76px;
@@ -1306,9 +1306,9 @@ dialog.picker-sheet[open] {
 .exercise-icon {
   width: 70px;
   height: 70px;
-  --a: var(--accent);
-  --d: color-mix(in srgb, var(--accent) 55%, #0b1220); /* far limbs, spikes */
-  --l: color-mix(in srgb, var(--accent) 45%, #fff); /* muzzles, bellies */
+  --a: var(--icon-color, var(--accent));
+  --d: color-mix(in srgb, var(--a) 55%, #0b1220); /* far limbs, spikes */
+  --l: color-mix(in srgb, var(--a) 45%, #fff); /* muzzles, bellies */
   --eq: #cbd5e1; /* equipment */
   --ink: #0f172a; /* eyes */
   fill: none;
@@ -1843,6 +1843,28 @@ dialog.picker-sheet[open] {
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 2px #1f2937, 0 0 0 3px rgb(255 255 255 / 0.2);
+}
+
+/* Muscle group colours: the dots in the settings row, and the list */
+.group-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.group-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.group-colour-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#resetGroupColours {
+  margin-top: 14px;
 }
 
 .colour-hint {

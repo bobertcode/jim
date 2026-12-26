@@ -169,6 +169,38 @@ const ACCENTS = [
 const accentColor = (id) => (ACCENTS.find((item) => item.id === id) || ACCENTS[0]).color;
 let accent = ACCENTS.some((item) => item.id === store.get("accent")) ? store.get("accent") : "sky";
 
+// The exercise icons have a colour per muscle group (ids: exercises.js,
+// MUSCLE_GROUPS). groupColours holds only the ones you changed.
+const GROUP_DEFAULTS = {
+  chest: "red",
+  back: "blue",
+  shoulders: "yellow",
+  arms: "purple",
+  legs: "green",
+  core: "orange",
+  cardio: "cyan",
+};
+
+function normalizeGroupColours(value) {
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      value = null;
+    }
+  }
+  return Object.fromEntries(
+    Object.keys(GROUP_DEFAULTS)
+      .filter((id) => value?.[id] !== GROUP_DEFAULTS[id] && ACCENTS.some((item) => item.id === value?.[id]))
+      .map((id) => [id, value[id]]),
+  );
+}
+
+let groupColours = normalizeGroupColours(store.get("groupColours"));
+const groupColour = (id) => groupColours[id] || GROUP_DEFAULTS[id];
+
+let colourTarget = null; // what the palette is open for: a muscle group, or null = the app
+
 // The app's logo (also the browser tab icon) in a colour
 const logoSvg = (color) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1f2937"/>` +
@@ -182,10 +214,22 @@ function applyAccent() {
   const favicon = document.querySelector('link[rel="icon"]');
   if (favicon) favicon.href = `data:image/svg+xml,${encodeURIComponent(logoSvg(color))}`;
   document.querySelectorAll("#swatches .swatch").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.accent === accent));
+    button.setAttribute("aria-pressed", String(button.dataset.accent === (colourTarget ? groupColour(colourTarget) : accent)));
   });
   const name = ACCENTS.find((item) => item.id === accent)?.name || "";
   if ($("accentName")) $("accentName").textContent = name;
+
+  // Icons on screen follow these by themselves (exercises.js: paintGroup)
+  const groups = Object.keys(GROUP_DEFAULTS);
+  groups.forEach((id) => document.documentElement.style.setProperty(`--group-${id}`, accentColor(groupColour(id))));
+  $("groupDots").replaceChildren(
+    ...groups.map((id) => {
+      const dot = document.createElement("span");
+      dot.style.background = `var(--group-${id})`;
+      return dot;
+    }),
+  );
+  if ($("groupColoursDialog").open) renderGroupColours();
 }
 
 $("swatches").replaceChildren(
@@ -199,7 +243,7 @@ $("swatches").replaceChildren(
     button.style.setProperty("--swatch", item.color);
     button.innerHTML = `<span class="swatch-dot" aria-hidden="true"></span><span class="swatch-name">${item.name}</span>`;
     button.addEventListener("click", () => {
-      setPreferences({ accent: item.id });
+      setPreferences(colourTarget ? { groupColours: { ...groupColours, [colourTarget]: item.id } } : { accent: item.id });
       // Let the ring show on the new colour, then close
       setTimeout(() => $("colourDialog").close(), 260);
     });
@@ -209,14 +253,45 @@ $("swatches").replaceChildren(
 
 applyAccent();
 
-$("openColours").addEventListener("click", () => {
+// group: one of MUSCLE_GROUPS, or null for the app's own colour
+function openPalette(group = null) {
+  colourTarget = group?.id || null;
+  $("colourTitle").textContent = group ? group.name : "Colour";
+  $("colourHint").textContent = group ? "The icons of these exercises take this colour." : "Buttons, the menu and charts take this colour.";
+  applyAccent();
   $("colourDialog").showModal();
   $("swatches").querySelector('[aria-pressed="true"]')?.focus();
+}
+
+$("openColours").addEventListener("click", () => openPalette());
+
+function renderGroupColours() {
+  $("groupColourList").replaceChildren(
+    ...MUSCLE_GROUPS.map((group) => {
+      const swatch = el("span", { className: "current-swatch", ariaHidden: "true" });
+      swatch.style.background = `var(--group-${group.id})`;
+      const name = ACCENTS.find((item) => item.id === groupColour(group.id)).name;
+      return el(
+        "button",
+        { type: "button", className: "setting setting-button", onclick: () => openPalette(group) },
+        el("span", { className: "group-colour-name" }, iconBadge(group), group.name),
+        el("span", { className: "setting-value" }, swatch, el("span", { className: "muted", textContent: name }), icon(ICONS.chevron)),
+      );
+    }),
+  );
+  $("resetGroupColours").hidden = !Object.keys(groupColours).length;
+}
+
+$("openGroupColours").addEventListener("click", () => {
+  renderGroupColours();
+  $("groupColoursDialog").showModal();
 });
+
+$("resetGroupColours").addEventListener("click", () => setPreferences({ groupColours: {} }));
 
 // ---------- Saving preferences ----------
 
-// settings: { unit, distanceUnit, accent } (any of them)
+// settings: { unit, distanceUnit, accent, groupColours } (any of them)
 // Body: height and weight measurements over time (Profile, Progress).
 // Kept with the settings: { heightCm, weights: [{ date: "2026-12-26", kg }] }
 function normalizeBody(raw) {
@@ -257,6 +332,10 @@ function setPreferences(settings, { save = true } = {}) {
   store.set("unit", unit);
   store.set("distanceUnit", distanceUnit);
   store.set("accent", accent);
+  if ("groupColours" in settings) {
+    groupColours = normalizeGroupColours(settings.groupColours);
+    store.set("groupColours", JSON.stringify(groupColours));
+  }
   if ("body" in settings) {
     bodyData = normalizeBody(settings.body);
     store.set("body", JSON.stringify(bodyData));
@@ -302,7 +381,7 @@ async function saveSettings() {
   if (!user || !sb) return;
   const { error } = await sb
     .from("user_settings")
-    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent, body: bodyData }, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent, groupColours, body: bodyData }, updated_at: new Date().toISOString() });
   if (error && !notSetUp(error)) console.error(error);
 }
 

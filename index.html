@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.012" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.013" />
   </head>
 
   <body class="locked">
@@ -266,6 +266,16 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
             </span>
           </button>
+          <button id="openGroupColours" class="setting setting-button" type="button" aria-haspopup="dialog">
+            <span>
+              <span class="setting-label">Exercise colours</span>
+              <span class="muted small">One per muscle group</span>
+            </span>
+            <span class="setting-value">
+              <span class="group-dots" id="groupDots" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </span>
+          </button>
           <div class="setting">
             <div>
               <div>Weight unit</div>
@@ -396,16 +406,28 @@
     </dialog>
 
     <!-- Every version and what changed (data/changelog.json) -->
-    <!-- Profile → Colour: the palette -->
-    <dialog id="colourDialog" class="sheet">
+    <!-- Profile → Exercise colours: the muscle groups; tap one for the palette -->
+    <dialog id="groupColoursDialog" class="sheet">
       <div class="sheet-head">
-        <h2>Colour</h2>
+        <h2>Exercise colours</h2>
         <button type="button" class="icon-button" data-close aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
-      <p class="muted small colour-hint">Buttons, the menu, charts and the animals all take this colour.</p>
-      <div class="swatches" id="swatches" role="group" aria-label="Accent colour"></div>
+      <div class="card settings" id="groupColourList"></div>
+      <button id="resetGroupColours" class="secondary-button wide" type="button">Back to the default colours</button>
+    </dialog>
+
+    <!-- Profile → Colour: the palette (also for one muscle group) -->
+    <dialog id="colourDialog" class="sheet">
+      <div class="sheet-head">
+        <h2 id="colourTitle">Colour</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p class="muted small colour-hint" id="colourHint"></p>
+      <div class="swatches" id="swatches" role="group" aria-labelledby="colourTitle"></div>
     </dialog>
 
     <dialog id="versionDialog" class="sheet">
@@ -472,11 +494,11 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.012" defer></script>
-    <script src="icons.js?v=0.00.012" defer></script>
-    <script src="exercises.js?v=0.00.012" defer></script>
-    <script src="workouts.js?v=0.00.012" defer></script>
-    <script src="session.js?v=0.00.012" defer></script>
-    <script src="progress.js?v=0.00.012" defer></script>
+    <script src="app.js?v=0.00.013" defer></script>
+    <script src="icons.js?v=0.00.013" defer></script>
+    <script src="exercises.js?v=0.00.013" defer></script>
+    <script src="workouts.js?v=0.00.013" defer></script>
+    <script src="session.js?v=0.00.013" defer></script>
+    <script src="progress.js?v=0.00.013" defer></script>
   </body>
 </html>

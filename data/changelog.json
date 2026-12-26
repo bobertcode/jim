@@ -1,5 +1,14 @@
 [
   {
+    "version": "v0.00.013",
+    "date": "2026-12-26",
+    "changes": [
+      "Exercise icons have a colour per muscle group: chest red, back blue, shoulders yellow, arms purple, legs green, core orange, cardio cyan",
+      "Settings: Exercise colours lets you pick another colour for each muscle group",
+      "The pill menu sits a little higher, at the same height as in traq"
+    ]
+  },
+  {
     "version": "v0.00.012",
     "date": "2026-12-26",
     "changes": [

@@ -151,6 +151,21 @@ function exerciseInfo(name) {
   return { name, icon: match?.[1] || "generic", kind: match?.[2] || "strength" };
 }
 
+// The muscle group of any exercise; your own ones go by their icon
+function groupOf(name) {
+  const info = exerciseInfo(name);
+  if (info.group) return info.group;
+  const sameIcon = EXERCISE_LIST.filter((item) => item.icon === info.icon);
+  return (sameIcon.find((item) => item.kind === info.kind) || sameIcon[0])?.group || "other";
+}
+
+// Colours an icon or its tile like its muscle group. The --group-… colours are
+// set by app.js (Settings); without one ("other") it's the accent colour.
+function paintGroup(node, groupId) {
+  node.style.setProperty("--icon-color", `var(--group-${groupId}, var(--accent))`);
+  return node;
+}
+
 function exerciseIcon(iconName) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "-2 -2 52 52"); // a little room for the border
@@ -321,10 +336,13 @@ const icon = (path) => {
 // The icon in its rounded tile
 // size: nothing = big (exercise cards), true = small (lists), "mini" (rows of icons)
 const exerciseBadge = (name, size = false) =>
-  el(
-    "span",
-    { className: "exercise-badge" + (size === true ? " small" : size ? ` ${size}` : "") },
-    exerciseIcon(exerciseInfo(name).icon),
+  paintGroup(
+    el(
+      "span",
+      { className: "exercise-badge" + (size === true ? " small" : size ? ` ${size}` : "") },
+      exerciseIcon(exerciseInfo(name).icon),
+    ),
+    groupOf(name),
   );
 
 // exercises: changed in place. session: with tick boxes for done sets.
@@ -447,7 +465,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
 
       card.append(
         // The animal, big and faint, peeking in from the bottom right
-        el("div", { className: "exercise-art", ariaHidden: "true" }, exerciseIcon(exerciseInfo(exercise.name).icon)),
+        paintGroup(el("div", { className: "exercise-art", ariaHidden: "true" }, exerciseIcon(exerciseInfo(exercise.name).icon)), groupOf(exercise.name)),
         el(
           "div",
           { className: "exercise-head" },
@@ -781,7 +799,7 @@ function renderPicker() {
             renderPicker();
           },
         },
-        el("span", { className: "exercise-badge large" }, exerciseIcon(item.icon)),
+        paintGroup(el("span", { className: "exercise-badge large" }, exerciseIcon(item.icon)), item.id),
         el("strong", { textContent: item.name }),
         el("span", { className: "muted small", textContent: `${count} exercises` }),
       );

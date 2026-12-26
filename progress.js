@@ -447,13 +447,6 @@ $("exerciseSelect").addEventListener("change", (event) => {
 
 // ---------- Muscle groups ----------
 
-// The muscle group of any exercise; your own ones go by their icon
-function groupOf(name) {
-  const info = exerciseInfo(name);
-  if (info.group) return info.group;
-  return EXERCISE_LIST.find((item) => item.icon === info.icon)?.group || "other";
-}
-
 function renderGroups() {
   const since = groupRange === "all" ? 0 : Date.now() - Number(groupRange) * DAY_MS;
   const counts = new Map(MUSCLE_GROUPS.map((group) => [group.id, 0]));
@@ -477,7 +470,7 @@ function renderGroups() {
     return;
   }
   const rows = [...counts.entries()]
-    .map(([id, sets]) => ({ id, sets, group: MUSCLE_GROUPS.find((group) => group.id === id) || { name: "Other", icon: "generic" } }))
+    .map(([id, sets]) => ({ id, sets, group: MUSCLE_GROUPS.find((group) => group.id === id) || { id: "other", name: "Other", icon: "generic" } }))
     .sort((a, b) => b.sets - a.sets);
   const top = rows[0].sets;
   $("groupBars").replaceChildren(
@@ -488,7 +481,7 @@ function renderGroups() {
       return el(
         "div",
         { className: "group-row" + (sets ? "" : " unused") },
-        iconBadge(group.icon),
+        iconBadge(group),
         el("span", { className: "group-row-name", textContent: group.name }),
         el("span", { className: "group-bar" }, fill),
         el("span", { className: "group-row-value", textContent: `${share}%` }),
@@ -499,8 +492,8 @@ function renderGroups() {
   );
 }
 
-// A round badge for an icon name (the groups have icons, not exercise names)
-const iconBadge = (iconName) => el("span", { className: "exercise-badge mini round" }, exerciseIcon(iconName));
+// A round badge for a muscle group
+const iconBadge = (group) => paintGroup(el("span", { className: "exercise-badge mini round" }, exerciseIcon(group.icon)), group.id);
 
 $("groupRange").addEventListener("click", (event) => {
   const button = event.target.closest("[data-range]");
