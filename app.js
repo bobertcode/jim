@@ -69,6 +69,7 @@ const sb = window.supabase
 let user = null;
 let memberStatus = null; // "approved" | "pending" | "rejected" | null
 let username = null; // traq's username, if there is one
+let avatarUrl = null; // and traq's profile picture
 let authChecked = false;
 let authMode = "login"; // "login" | "reset" | "newPassword"
 
@@ -91,9 +92,10 @@ async function loadMemberStatus() {
   return data?.status || "pending";
 }
 
-// traq's profile (username) if there is one, so jim uses the same name
+// traq's profile (username, picture) if there is one, so jim uses the same
 async function loadUsername() {
-  const { data } = await sb.schema("traq").from("profiles").select("username").eq("id", user.id).maybeSingle();
+  const { data } = await sb.schema("traq").from("profiles").select("username, avatar_url").eq("id", user.id).maybeSingle();
+  avatarUrl = data?.avatar_url || null;
   return data?.username || null;
 }
 
@@ -512,7 +514,7 @@ $("signOutButton").addEventListener("click", async () => {
 
 // ---------- Pill menu ----------
 
-const VIEWS = ["home", "workouts", "progress", "profile"];
+const VIEWS = ["home", "workouts", "social", "progress", "profile"];
 let currentView = "home";
 
 function showView(name) {
@@ -538,6 +540,7 @@ function showView(name) {
   if (typeof renderBanner === "function") renderBanner(); // session.js
   if (name === "workouts" && typeof renderWorkouts === "function") renderWorkouts(); // workouts.js
   if (name === "progress" && typeof renderProgress === "function") renderProgress(); // progress.js
+  if (name === "social" && typeof renderSocial === "function") renderSocial(); // social.js
 }
 
 $("tabBar").addEventListener("click", (event) => {
@@ -570,7 +573,8 @@ const memberNoteText = () =>
 function renderProfile() {
   if (!user) return;
   const name = displayName();
-  $("profileAvatar").textContent = name[0].toUpperCase();
+  if (typeof avatar === "function") $("profileAvatar").replaceChildren(avatar({ username: name, avatar_url: avatarUrl }, "large")); // social.js
+  $("profileUsername").textContent = username || "Choose one";
   $("profileName").textContent = name;
   $("profileEmail").textContent = user.email || "";
   $("profileNote").hidden = !memberStatus || memberStatus === "approved";
@@ -594,7 +598,7 @@ const currentBmi = () => {
 function bmiInfo(bmi) {
   if (bmi < 16) return { tone: "bad", label: "Dangerously low. Eat more, starting today" };
   if (bmi < 18.5) return { tone: "warn", label: "Too low. Time to eat and build muscle" };
-  if (bmi < 25) return { tone: "good", label: "Good" };
+  if (bmi < 25) return { tone: "good", label: "Great!" };
   if (bmi < 30) return { tone: "warn", label: "Too high. Time to turn it around" };
   return { tone: "bad", label: "Dangerously high. Start changing it today" };
 }
@@ -610,9 +614,9 @@ function bmiGauge(bmi) {
   wrap.innerHTML = `
     <div class="bmi-head">
       <span class="bmi-value">${value}</span>
-      <span class="bmi-text"><span class="bmi-label">${label}</span><span class="muted small">BMI · good is 18.5–25</span></span>
+      <span class="bmi-text"><span class="bmi-label">${label}</span><span class="muted small">BMI · great is 18.5–25</span></span>
     </div>
-    <div class="bmi-track" role="img" aria-label="BMI ${value}: ${label}. Good is 18.5 to 25.">
+    <div class="bmi-track" role="img" aria-label="BMI ${value}: ${label.replace("!", "")}. Great is 18.5 to 25.">
       <span class="bmi-marker"></span>
     </div>
     <div class="bmi-scale" aria-hidden="true">
@@ -771,9 +775,11 @@ async function onSession(session) {
   if (!user) {
     memberStatus = null;
     username = null;
+    avatarUrl = null;
     sessionUserId = null;
     if (typeof resetWorkouts === "function") resetWorkouts(); // workouts.js
     if (typeof resetSessions === "function") resetSessions(); // session.js
+    if (typeof resetSocial === "function") resetSocial(); // social.js
     render();
     return;
   }
@@ -794,6 +800,10 @@ async function onSession(session) {
   if (currentView === "profile") renderProfile();
   if (typeof loadWorkouts === "function") loadWorkouts(); // workouts.js
   if (typeof loadSessions === "function") loadSessions(); // session.js
+  if (typeof loadSocial === "function") {
+    if (currentView === "social") renderSocial();
+    else loadSocial(); // the number on its tab
+  }
 }
 
 renderUnit();

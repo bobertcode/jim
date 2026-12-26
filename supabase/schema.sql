@@ -90,3 +90,50 @@ create policy "Own settings" on jim.user_settings
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- ---------- Social: workouts posted to your friends ----------
+-- Friends, usernames and sign-up approval are traq's (traq.friendships,
+-- traq.profiles, traq.members): one list for both apps.
+-- A workout is only visible to friends once you post it (posted_at). They read
+-- it through jim.feed(), never from the table, so what isn't listed there
+-- (a gym's address and coordinates) stays private.
+
+alter table jim.sessions add column if not exists description text
+  check (description is null or char_length(description) <= 500);
+alter table jim.sessions add column if not exists posted_at timestamptz;
+
+create index if not exists sessions_posted_idx on jim.sessions (user_id, posted_at desc) where posted_at is not null;
+
+-- Your posts and your friends', newest first. person: only this one's;
+-- posted_before: the next page
+create or replace function jim.feed(posted_before timestamptz default null, person uuid default null, max_rows int default 20)
+returns table (
+  id uuid, user_id uuid, name text, description text, place text,
+  started_at timestamptz, ended_at timestamptz, posted_at timestamptz, exercises jsonb
+)
+language sql stable security definer set search_path = '' as $$
+  select s.id, s.user_id, s.name, s.description,
+    case
+      when s.gym ->> 'id' = 'home' then 'Home'
+      when position(lower(s.gym ->> 'area') in lower(s.gym ->> 'name')) > 0 then s.gym ->> 'name'
+      else nullif(concat_ws(', ', nullif(s.gym ->> 'name', ''), nullif(s.gym ->> 'area', '')), '')
+    end,
+    s.started_at, s.ended_at, s.posted_at, s.exercises
+  from jim.sessions s
+  where s.posted_at is not null
+    and s.ended_at is not null
+    and (select traq.is_approved())
+    and (
+      s.user_id = (select auth.uid())
+      or (traq.is_approved(s.user_id) and traq.are_friends((select auth.uid()), s.user_id))
+    )
+    and (posted_before is null or s.posted_at < posted_before)
+    and (person is null or s.user_id = person)
+  order by s.posted_at desc
+  limit least(greatest(coalesce(max_rows, 20), 1), 50);
+$$;
+
+revoke execute on function jim.feed(timestamptz, uuid, int) from public, anon;
+grant execute on function jim.feed(timestamptz, uuid, int) to authenticated;
+
+notify pgrst, 'reload schema';

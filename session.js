@@ -257,6 +257,7 @@ async function saveSessionNow() {
 // Leaving the app (or locking the phone): save right away
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && activeSession) saveSessionNow();
+  if (document.hidden) saveDescription();
 });
 
 // ---------- Finish / discard ----------
@@ -409,6 +410,43 @@ function setText(fields, set) {
   return fields.map(value).join(" · ");
 }
 
+// An exercise that opens to show its sets: reps × weight, done or not
+// (the summary, and posts in social.js)
+function summaryExercise(exercise) {
+  const fields = KIND_FIELDS[exercise.kind];
+  const sets = el(
+    "ol",
+    { className: "summary-sets" },
+    ...exercise.sets.map((set, index) =>
+      el(
+        "li",
+        { className: set.done ? "done" : "" },
+        el("span", { className: "set-number", textContent: String(index + 1) }),
+        el("span", { className: "summary-set-values", textContent: setText(fields, set) }),
+        el("span", { className: "summary-set-state", textContent: set.done ? "Done" : "Skipped" }),
+      ),
+    ),
+  );
+  return el(
+    "details",
+    { className: "summary-exercise" + (exerciseTotals(exercise, true).sets ? "" : " skipped") },
+    el(
+      "summary",
+      { onclick: smoothToggle },
+      exerciseBadge(exercise.name, true),
+      el(
+        "span",
+        { className: "summary-exercise-text" },
+        el("span", { className: "summary-exercise-name", textContent: exercise.name }),
+        el("span", { className: "muted small", textContent: exerciseLine(exercise) }),
+        likeLine(exerciseTotals(exercise, true), exercise.name),
+      ),
+      icon(ICONS.chevron),
+    ),
+    sets,
+  );
+}
+
 function renderSummary(session, justFinished) {
   const done = totals(session.exercises, true);
   const all = totals(session.exercises);
@@ -417,6 +455,8 @@ function renderSummary(session, justFinished) {
   $("summaryTitle").textContent = justFinished ? session.name : "";
   $("summaryTitle").hidden = !justFinished;
   renderSummaryGym(session); // gyms.js
+  if ($("summaryNote").value !== (session.description || "")) $("summaryNote").value = session.description || "";
+  renderSummaryPost(session); // social.js
   // The animals you trained with
   $("summaryCrew").replaceChildren(...crew(session.exercises.filter((exercise) => exercise.sets.some((set) => set.done))));
   $("summaryWhen").textContent = `${dayName(session.started_at)} · ${timeOfDay(session.started_at)} – ${timeOfDay(session.ended_at)}`;
@@ -446,43 +486,7 @@ function renderSummary(session, justFinished) {
     ),
   );
 
-  // Each exercise opens to show its sets: reps × weight, done or not
-  $("summaryExercises").replaceChildren(
-    ...session.exercises.map((exercise) => {
-      const fields = KIND_FIELDS[exercise.kind];
-      const sets = el(
-        "ol",
-        { className: "summary-sets" },
-        ...exercise.sets.map((set, index) =>
-          el(
-            "li",
-            { className: set.done ? "done" : "" },
-            el("span", { className: "set-number", textContent: String(index + 1) }),
-            el("span", { className: "summary-set-values", textContent: setText(fields, set) }),
-            el("span", { className: "summary-set-state", textContent: set.done ? "Done" : "Skipped" }),
-          ),
-        ),
-      );
-      return el(
-        "details",
-        { className: "summary-exercise" + (exerciseTotals(exercise, true).sets ? "" : " skipped") },
-        el(
-          "summary",
-          { onclick: smoothToggle },
-          exerciseBadge(exercise.name, true),
-          el(
-            "span",
-            { className: "summary-exercise-text" },
-            el("span", { className: "summary-exercise-name", textContent: exercise.name }),
-            el("span", { className: "muted small", textContent: exerciseLine(exercise) }),
-            likeLine(exerciseTotals(exercise, true), exercise.name),
-          ),
-          icon(ICONS.chevron),
-        ),
-        sets,
-      );
-    }),
-  );
+  $("summaryExercises").replaceChildren(...session.exercises.map(summaryExercise));
 
   // Right after finishing a plan: keep today's weights for next time
   const plan = workouts.find((workout) => workout.id === session.workout_id);
@@ -492,6 +496,38 @@ function renderSummary(session, justFinished) {
   if (plan) button.textContent = `Use today's values in “${plan.name}”`;
   $("summaryDelete").hidden = justFinished;
 }
+
+// The description saves itself while you type, and when you leave
+let noteTimer;
+let noteSession = null; // the workout with an unsaved description
+
+$("summaryNote").addEventListener("input", (event) => {
+  if (!summaryShown) return;
+  noteSession = summaryShown;
+  noteSession.description = event.target.value;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(saveDescription, 800);
+});
+
+// true when it's saved (or there was nothing to save)
+async function saveDescription() {
+  clearTimeout(noteTimer);
+  const session = noteSession;
+  if (!session) return true;
+  noteSession = null;
+  const { error } = await sb.from("sessions").update({ description: session.description.trim() || null }).eq("id", session.id);
+  if (!error) return true;
+  console.error(error);
+  noteSession ||= session;
+  showToast(`Could not save the description: ${error.message}`);
+  return false;
+}
+
+$("summaryDialog").addEventListener("close", async () => {
+  const changed = Boolean(noteSession);
+  await saveDescription();
+  if (changed && summaryShown?.posted_at) loadSocial(); // the post shows it too
+});
 
 $("summaryUpdatePlan").addEventListener("click", async (event) => {
   const session = summaryShown;
@@ -530,8 +566,10 @@ $("summaryDelete").addEventListener("click", async () => {
     return;
   }
   sessions = sessions.filter((item) => item.id !== session.id);
+  noteSession = null;
   $("summaryDialog").close();
   renderSessionParts();
+  loadSocial(); // its post is gone too
   showToast("Deleted from history.");
 });
 

@@ -574,9 +574,9 @@ main {
     inset 0 1px 0 rgb(255 255 255 / 15%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  /* The active tab is 1.25× as wide: 2 tabs + 1.25 = 3.25 shares of the width
-     left after the 5px padding on each side and the 2 gaps of 2px */
-  --tab-share: calc((100% - 16px) / 4.25); /* 4 tabs, 3 gaps; the active one is 1.25 wide */
+  /* The active tab is 1.25× as wide: 4 tabs + 1.25 = 5.25 shares of the width
+     left after the 5px padding on each side and the 4 gaps of 2px */
+  --tab-share: calc((100% - 18px) / 5.25); /* 5 tabs, 4 gaps; the active one is 1.25 wide */
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1315,6 +1315,7 @@ dialog.picker-sheet[open] {
 }
 
 #exerciseSearch,
+#friendSearch,
 #gymSearch {
   padding-left: 40px;
   border-radius: 999px;
@@ -2796,4 +2797,347 @@ button.gym-row:active {
 .exercise-card.all-done .set-row.done .value-field input {
   border-color: color-mix(in srgb, var(--green) 45%, var(--line));
   background: color-mix(in srgb, var(--green) 10%, var(--raised));
+}
+
+/* ---------- Social (social.js) ---------- */
+
+.tab-badge {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--red);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.avatar.large {
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.social-username {
+  margin-bottom: 16px;
+}
+
+.signup-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  background: var(--accent-soft);
+  color: inherit;
+  text-align: left;
+}
+
+.signup-card span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:is(.signup-card, .summary-posted) svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Your friends: a row that scrolls sideways, out to the screen's edges */
+.friend-strip {
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px 16px;
+  padding: 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.friend-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.friend {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 80px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+}
+
+.friend > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A post */
+.post {
+  position: relative;
+}
+
+.post.menu-open {
+  z-index: 6;
+}
+
+dialog .post {
+  background: var(--raised);
+}
+
+.post-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.post-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.post-who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.post-name {
+  margin: 14px 0 0;
+  font-size: 21px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.post-text {
+  margin: 6px 0 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.post .crew {
+  margin-top: 12px;
+}
+
+.post-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 12px 0 8px;
+}
+
+.post-value {
+  font-family: var(--rounded);
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-toggle {
+  min-height: 44px;
+  margin: 4px 0 -8px;
+  padding: 0;
+}
+
+/* People, sign-ups */
+.person-row,
+.signup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.person-row:last-child,
+.signup-row:last-child {
+  border-bottom: 0;
+}
+
+.card > .person-row:first-child {
+  padding-top: 0;
+}
+
+.card > .person-row:last-child {
+  padding-bottom: 0;
+}
+
+.person-row .post-open {
+  flex: 1 1 120px;
+}
+
+.person-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.person-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.signup-text {
+  display: flex;
+  flex: 1 1 180px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.pill.strong {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pill:disabled {
+  opacity: 0.5;
+}
+
+.username-hint {
+  margin: 0 0 14px;
+}
+
+.field-error {
+  min-height: 20px;
+  margin: 8px 0 12px;
+  color: var(--red);
+}
+
+/* The summary: description and posting */
+label.summary-place,
+label.summary-place .summary-place-title {
+  display: block;
+}
+
+label.summary-place .summary-place-title {
+  font-weight: 700;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  caret-color: var(--accent);
+  font: inherit;
+  line-height: 1.4;
+  outline: none;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+textarea:focus {
+  border-color: var(--accent);
+}
+
+.summary-post-hint {
+  margin: -2px 0 6px;
+  text-align: center;
+}
+
+.summary-posted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+}
+
+.summary-posted > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  font-weight: 650;
+}
+
+/* These set their own display, which would win over the hidden attribute */
+:is(.friend-strip, .signup-card, .summary-posted, .tab-badge)[hidden] {
+  display: none;
+}
+
+/* Very narrow phones: "Workouts" fits next to four other tabs */
+@media (max-width: 350px) {
+  .tab {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
 }

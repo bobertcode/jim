@@ -1,5 +1,17 @@
 [
   {
+    "version": "v0.00.019",
+    "date": "2026-12-26",
+    "changes": [
+      "Social: a new page with your friends' workouts. Add friends by their username; your friends from traq are already there",
+      "Post a workout to your friends from its summary, and remove the post again whenever you like",
+      "Add a description to a workout when you finish it, or later from History",
+      "Choose or change your username under Profile",
+      "Admins approve new accounts right in jim, with a number on the Social tab when someone is waiting",
+      "BMI: the healthy range is now called Great!"
+    ]
+  },
+  {
     "version": "v0.00.018",
     "date": "2026-12-26",
     "changes": [
