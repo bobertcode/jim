@@ -301,6 +301,10 @@ const ICONS = {
   chevron: "M9 6l6 6-6 6",
   check: "M5 12.5l4.5 4.5L19 7.5",
   play: "M8 5.5v13l10.5-6.5z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01",
+  up: "M12 19V5M6 11l6-6 6 6",
+  down: "M12 5v14M6 13l6 6 6-6",
 };
 
 const icon = (path) => {
@@ -365,6 +369,10 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
               value: formatField(field, set[field.key]),
               placeholder: "–",
               ariaLabel: `${exercise.name}, set ${setIndex + 1}, ${field.key} in ${fieldUnit(field)}`,
+              // Tapping in selects what's there, so typing replaces it
+              onfocus: () => setTimeout(() => {
+                if (document.activeElement === input) input.setSelectionRange(0, input.value.length);
+              }),
               oninput: () => {
                 const value = parseField(field, input.value);
                 input.classList.toggle("invalid", value === undefined);
@@ -413,28 +421,31 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
         return row;
       });
 
-      return el(
-        "div",
-        { className: "card exercise-card" },
+      const card = el("div", { className: "card exercise-card" });
+      const move = (to) => moveExercise(container, exercises, exerciseIndex, to, redraw);
+      const remove = () => {
+        if (session && exercise.sets.some((set) => set.done) && !confirm(`Remove ${exercise.name} and its done sets?`)) return;
+        animateRemoval(card).then(() => {
+          exercises.splice(exerciseIndex, 1);
+          redraw();
+        });
+      };
+      const grip = el("button", { type: "button", className: "icon-button drag-handle", ariaLabel: `Move ${exercise.name} (drag)` }, icon(ICONS.grip));
+      grip.addEventListener("pointerdown", (event) => startDrag(event, card, container, exercises, exerciseIndex, redraw));
+
+      card.append(
+        // The animal, big and faint, peeking in from the bottom right
+        el("div", { className: "exercise-art", ariaHidden: "true" }, exerciseIcon(exerciseInfo(exercise.name).icon)),
         el(
           "div",
           { className: "exercise-head" },
-          exerciseBadge(exercise.name),
+          grip,
           el("span", { className: "exercise-name", textContent: exercise.name }),
-          el(
-            "button",
-            {
-              type: "button",
-              className: "icon-button",
-              ariaLabel: `Remove ${exercise.name}`,
-              onclick: () => {
-                if (session && exercise.sets.some((set) => set.done) && !confirm(`Remove ${exercise.name} and its done sets?`)) return;
-                exercises.splice(exerciseIndex, 1);
-                redraw();
-              },
-            },
-            icon(ICONS.trash),
-          ),
+          cardMenu(exercise.name, [
+            { label: "Move up", path: ICONS.up, disabled: exerciseIndex === 0, run: () => move(exerciseIndex - 1) },
+            { label: "Move down", path: ICONS.down, disabled: exerciseIndex === exercises.length - 1, run: () => move(exerciseIndex + 1) },
+            { label: "Remove", path: ICONS.trash, danger: true, run: remove },
+          ]),
         ),
         labels,
         ...rows,
@@ -451,8 +462,203 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
           },
         }),
       );
+      return card;
     }),
   );
+}
+
+// ---------- Card menu, removing and reordering ----------
+
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let closeOpenMenu = null;
+
+// A "⋯" button with a small menu of actions
+function cardMenu(name, items) {
+  const wrap = el("div", { className: "card-menu-wrap" });
+  const button = el("button", { type: "button", className: "icon-button more-button", ariaLabel: `More for ${name}`, ariaHasPopup: "menu", ariaExpanded: "false" }, icon(ICONS.more));
+  const menu = el(
+    "div",
+    { className: "card-menu", role: "menu", hidden: true },
+    ...items.map((item) =>
+      el(
+        "button",
+        {
+          type: "button",
+          role: "menuitem",
+          className: item.danger ? "danger" : "",
+          disabled: Boolean(item.disabled),
+          onclick: () => {
+            close();
+            item.run();
+          },
+        },
+        icon(item.path),
+        el("span", { textContent: item.label }),
+      ),
+    ),
+  );
+  const onOutside = (event) => {
+    if (!wrap.contains(event.target)) close();
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault(); // don't close the sheet too
+      close();
+      button.focus();
+    }
+  };
+  function close() {
+    menu.hidden = true;
+    button.ariaExpanded = "false";
+    wrap.closest(".card")?.classList.remove("menu-open");
+    document.removeEventListener("pointerdown", onOutside, true);
+    document.removeEventListener("keydown", onKey, true);
+    if (closeOpenMenu === close) closeOpenMenu = null;
+  }
+  button.onclick = () => {
+    if (!menu.hidden) return close();
+    closeOpenMenu?.();
+    menu.hidden = false;
+    button.ariaExpanded = "true";
+    wrap.closest(".card")?.classList.add("menu-open");
+    closeOpenMenu = close;
+    document.addEventListener("pointerdown", onOutside, true);
+    document.addEventListener("keydown", onKey, true);
+    menu.querySelector("button:not(:disabled)")?.focus();
+  };
+  wrap.append(button, menu);
+  return wrap;
+}
+
+// Slide the card out, then close the gap
+function animateRemoval(card) {
+  if (reduceMotion() || !card.animate) return Promise.resolve();
+  const style = getComputedStyle(card);
+  const height = `${card.offsetHeight}px`;
+  card.style.overflow = "hidden";
+  card.style.pointerEvents = "none";
+  return card
+    .animate(
+      [
+        { opacity: 1, transform: "none", height, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginBottom: style.marginBottom },
+        { opacity: 0, transform: "translateX(-40px) scale(0.94)", height, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginBottom: style.marginBottom, offset: 0.55 },
+        { opacity: 0, transform: "translateX(-40px) scale(0.94)", height: "0px", paddingTop: "0px", paddingBottom: "0px", marginBottom: "0px", borderWidth: "0px" },
+      ],
+      { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
+    )
+    .finished.catch(() => {});
+}
+
+// Where each card is now, so the next render can slide them into place
+function cardTops(container) {
+  return [...container.children].map((card) => card.getBoundingClientRect().top);
+}
+
+// Redraw, then let the cards glide from where they were (FLIP)
+function redrawSliding(container, oldTops, order, redraw) {
+  redraw();
+  if (reduceMotion()) return;
+  const cards = [...container.children];
+  order.forEach((oldIndex, newIndex) => {
+    const card = cards[newIndex];
+    const from = oldTops[oldIndex];
+    if (!card || from === undefined) return;
+    const shift = from - card.getBoundingClientRect().top;
+    if (Math.abs(shift) > 1) card.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+  });
+}
+
+function moveExercise(container, exercises, from, to, redraw) {
+  if (to < 0 || to >= exercises.length || to === from) return;
+  const oldTops = cardTops(container);
+  const order = exercises.map((_, i) => i);
+  const [moved] = exercises.splice(from, 1);
+  exercises.splice(to, 0, moved);
+  const [movedIndex] = order.splice(from, 1);
+  order.splice(to, 0, movedIndex);
+  redrawSliding(container, oldTops, order, redraw);
+}
+
+// Drag a card by its handle; the others make room
+function startDrag(event, card, container, exercises, from, redraw) {
+  if (event.button !== undefined && event.button !== 0) return;
+  event.preventDefault();
+  const handle = event.currentTarget;
+  try {
+    handle.setPointerCapture(event.pointerId);
+  } catch {
+    // no capture: the drag still follows moves over the handle
+  }
+  const scroller = card.closest("dialog") || document.scrollingElement;
+  const cards = [...container.children];
+  const rects = cards.map((c) => c.getBoundingClientRect());
+  const gap = cards.length > 1 ? rects[1].top - rects[0].bottom : 12;
+  const step = rects[from].height + gap;
+  const startY = event.clientY;
+  const startScroll = scroller.scrollTop;
+  let to = from;
+  let lastY = startY;
+  let frame = 0;
+
+  card.classList.add("dragging");
+  cards.forEach((c) => c !== card && (c.style.transition = "transform .2s"));
+
+  const update = () => {
+    const dy = lastY - startY + (scroller.scrollTop - startScroll);
+    card.style.transform = `translateY(${dy}px) scale(1.02)`;
+    const middle = rects[from].top + rects[from].height / 2 + dy;
+    to = from;
+    rects.forEach((r, i) => {
+      const center = r.top + r.height / 2;
+      if (i > from && middle > center) to = Math.max(to, i);
+      if (i < from && middle < center) to = Math.min(to, i);
+    });
+    cards.forEach((c, i) => {
+      if (c === card) return;
+      const shift = i > from && i <= to ? -step : i < from && i >= to ? step : 0;
+      c.style.transform = shift ? `translateY(${shift}px)` : "";
+    });
+  };
+  // Scroll the sheet when dragging near its top or bottom edge
+  const autoScroll = () => {
+    const box = scroller === document.scrollingElement ? { top: 0, bottom: innerHeight } : scroller.getBoundingClientRect();
+    const edge = 60;
+    const speed = lastY < box.top + edge ? -8 : lastY > box.bottom - edge ? 8 : 0;
+    if (speed) {
+      scroller.scrollTop += speed;
+      update();
+    }
+    frame = requestAnimationFrame(autoScroll);
+  };
+  frame = requestAnimationFrame(autoScroll);
+
+  const onMove = (e) => {
+    lastY = e.clientY;
+    update();
+  };
+  const onUp = () => {
+    cancelAnimationFrame(frame);
+    handle.removeEventListener("pointermove", onMove);
+    handle.removeEventListener("pointerup", onUp);
+    handle.removeEventListener("pointercancel", onUp);
+    // Where everything is drawn right now, so the drop settles smoothly
+    const shown = cards.map((c) => c.getBoundingClientRect().top);
+    cards.forEach((c) => {
+      c.style.transition = "";
+      c.style.transform = "";
+    });
+    card.classList.remove("dragging");
+    if (to === from) return;
+    const order = exercises.map((_, i) => i);
+    const [moved] = exercises.splice(from, 1);
+    exercises.splice(to, 0, moved);
+    const [movedIndex] = order.splice(from, 1);
+    order.splice(to, 0, movedIndex);
+    redrawSliding(container, shown, order, redraw);
+  };
+  handle.addEventListener("pointermove", onMove);
+  handle.addEventListener("pointerup", onUp);
+  handle.addEventListener("pointercancel", onUp);
 }
 
 // ---------- Exercise picker (shared) ----------

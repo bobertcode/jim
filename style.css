@@ -810,6 +810,147 @@ dialog::backdrop {
   background: #111827;
 }
 
+/* Exercise cards: the animal as a faint background, bottom right */
+.exercise-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.exercise-card > :not(.exercise-art) {
+  position: relative;
+  z-index: 1;
+}
+
+.exercise-card > .exercise-head {
+  z-index: 3; /* its menu opens over the sets */
+}
+
+.exercise-card.menu-open {
+  z-index: 6; /* and over the next card */
+}
+
+.exercise-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.exercise-art .exercise-icon {
+  position: absolute;
+  right: -34px;
+  bottom: -46px;
+  width: 210px;
+  height: 210px;
+  opacity: 0.12;
+}
+
+.exercise-card.dragging {
+  z-index: 5;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  border-color: var(--accent-line);
+}
+
+.drag-handle {
+  margin-left: -8px;
+  touch-action: none; /* dragging, not scrolling */
+  cursor: grab;
+  background: none;
+  color: #6b7280;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-handle svg,
+.more-button svg {
+  stroke-width: 3.2;
+}
+
+.more-button {
+  background: none;
+  color: #9ca3af;
+}
+
+.card-menu-wrap {
+  position: relative;
+}
+
+.card-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid #374151;
+  border-radius: 16px;
+  background: #1f2937;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  animation: menu-in 0.14s ease-out;
+}
+
+.card-menu[hidden] {
+  display: none;
+}
+
+.card-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #e5e7eb;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-menu button:hover:not(:disabled),
+.card-menu button:focus-visible {
+  background: #374151;
+  outline: none;
+}
+
+.card-menu button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.card-menu button.danger {
+  color: #f87171;
+}
+
+.card-menu svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-menu {
+    animation: none;
+  }
+}
+
 .exercise-head {
   display: flex;
   align-items: center;
@@ -856,8 +997,24 @@ dialog::backdrop {
 .value-field input {
   padding: 11px 38px 11px 12px;
   background: #1f2937;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   font-size: 16px; /* 16px: iPhones don't zoom in when typing */
   font-variant-numeric: tabular-nums;
+}
+
+/* The field you're typing in stands out */
+.value-field input:focus {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.value-field input:focus + span {
+  color: var(--accent-text);
+}
+
+.value-field input::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .value-field span {
@@ -1173,9 +1330,7 @@ dialog.picker-sheet[open] {
 
 .exercise-icon .limb {
   fill: var(--a);
-  stroke: var(--d);
-  stroke-width: 0.9;
-  paint-order: stroke; /* a thin dark edge where a limb crosses the body */
+  stroke: none;
 }
 
 .exercise-icon .far,

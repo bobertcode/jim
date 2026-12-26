@@ -1,5 +1,16 @@
 [
   {
+    "version": "v0.00.006",
+    "date": "2026-12-26",
+    "changes": [
+      "Smoother animal icons: arms and legs now flow into the body without an edge line",
+      "Each exercise card shows its animal big and faint in the bottom-right corner",
+      "Removing an exercise is now in the ⋯ menu, with a little slide-out animation",
+      "Reorder exercises: drag the handle next to the name, or use Move up / Move down in the ⋯ menu",
+      "Tapping a weight or reps field highlights it and selects the number, so you can just type the new one"
+    ]
+  },
+  {
     "version": "v0.00.005",
     "date": "2026-12-26",
     "changes": [
