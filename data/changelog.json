@@ -1,5 +1,19 @@
 [
   {
+    "version": "v0.00.007",
+    "date": "2026-12-26",
+    "changes": [
+      "New Progress tab: your body weight, weight lifted per week, any exercise over time (heaviest set, best 1-rep max), and a chart of how your sets spread over the muscle groups",
+      "Add body weight measurements in Progress; set your height and today's weight in Profile (with BMI)",
+      "Exercises remember what you did last time: when you add one, its weights and reps are already filled in",
+      "When all sets of an exercise are ticked off, its card lights up green",
+      "Moving an exercise up or down is slower and the card glows, so you can follow where it goes",
+      "The animal is back next to the exercise name, now in a circle",
+      "In your history, tap an exercise to open it and see every set: weight × reps, done or skipped",
+      "The Finish button has proper room around its text"
+    ]
+  },
+  {
     "version": "v0.00.006",
     "date": "2026-12-26",
     "changes": [

@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.006" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.007" />
   </head>
 
   <body class="locked">
@@ -159,6 +159,62 @@
       </section>
 
       <!-- ---------- Profile & settings ---------- -->
+      <!-- ---------- Progress (progress.js) ---------- -->
+      <section id="progressView" class="view" hidden>
+        <h1 class="view-title">Progress</h1>
+        <p id="progressEmpty" class="note" hidden>Finish a workout and your progress shows up here.</p>
+
+        <h2 class="section-title">Body weight</h2>
+        <div class="card chart-card">
+          <div class="chart-stats" id="bodyStats"></div>
+          <div class="chart" id="bodyChart"></div>
+          <form class="measure-form" id="measureForm" novalidate>
+            <label class="value-field">
+              <input id="measureDate" type="date" aria-label="Date" required />
+            </label>
+            <label class="value-field">
+              <input id="measureWeight" type="text" inputmode="decimal" placeholder="Weight" aria-label="Weight" required />
+              <span class="muted" id="measureUnit">kg</span>
+            </label>
+            <button class="primary-button" type="submit">Add</button>
+          </form>
+          <details class="measure-list">
+            <summary>All measurements</summary>
+            <div id="measureList"></div>
+          </details>
+        </div>
+
+        <h2 class="section-title">Training</h2>
+        <div class="card chart-card">
+          <div class="chart-stats" id="volumeStats"></div>
+          <div class="chart-title muted small">Weight lifted per week</div>
+          <div class="chart" id="volumeChart"></div>
+        </div>
+
+        <h2 class="section-title">Exercise</h2>
+        <div class="card chart-card">
+          <label class="select-field">
+            <span class="sr-only">Exercise</span>
+            <select id="exerciseSelect"></select>
+          </label>
+          <div class="chart-stats" id="exerciseStats"></div>
+          <div class="chart-title muted small" id="exerciseChartTitle"></div>
+          <div class="chart" id="exerciseChart"></div>
+        </div>
+
+        <h2 class="section-title">Muscle groups</h2>
+        <div class="card chart-card">
+          <div class="section-row">
+            <div class="chart-title muted small">Share of your done sets</div>
+            <div class="segmented small-segmented" role="group" aria-label="Time range" id="groupRange">
+              <button type="button" data-range="30" aria-pressed="true">30 days</button>
+              <button type="button" data-range="all" aria-pressed="false">All</button>
+            </div>
+          </div>
+          <div id="groupBars" class="group-bars"></div>
+        </div>
+      </section>
+
       <section id="profileView" class="view" hidden>
         <div class="profile-head">
           <div class="profile-avatar" id="profileAvatar">?</div>
@@ -168,6 +224,30 @@
           </div>
         </div>
         <p id="profileNote" class="note" hidden></p>
+
+        <h2 class="section-title">Body</h2>
+        <div class="card settings">
+          <div class="setting">
+            <div>
+              <div>Height</div>
+              <div class="muted small">For your BMI</div>
+            </div>
+            <label class="value-field body-field">
+              <input id="heightInput" type="text" inputmode="decimal" placeholder="–" aria-label="Height in cm" />
+              <span class="muted">cm</span>
+            </label>
+          </div>
+          <div class="setting">
+            <div>
+              <div>Weight</div>
+              <div class="muted small" id="weightNote">Your weight today</div>
+            </div>
+            <label class="value-field body-field">
+              <input id="weightInput" type="text" inputmode="decimal" placeholder="–" aria-label="Weight today" />
+              <span class="muted" id="weightUnit">kg</span>
+            </label>
+          </div>
+        </div>
 
         <h2 class="section-title">Settings</h2>
         <div class="card settings">
@@ -234,6 +314,14 @@
           <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
         </svg>
         <span>Workouts</span>
+      </button>
+      <button class="tab" type="button" data-view="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 19h16" />
+          <path d="M5 15l4.5-4.5 3.5 3L19 7" />
+          <path d="M15 7h4v4" />
+        </svg>
+        <span>Progress</span>
       </button>
       <button class="tab" type="button" data-view="profile">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -364,10 +452,11 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.006" defer></script>
-    <script src="icons.js?v=0.00.006" defer></script>
-    <script src="exercises.js?v=0.00.006" defer></script>
-    <script src="workouts.js?v=0.00.006" defer></script>
-    <script src="session.js?v=0.00.006" defer></script>
+    <script src="app.js?v=0.00.007" defer></script>
+    <script src="icons.js?v=0.00.007" defer></script>
+    <script src="exercises.js?v=0.00.007" defer></script>
+    <script src="workouts.js?v=0.00.007" defer></script>
+    <script src="session.js?v=0.00.007" defer></script>
+    <script src="progress.js?v=0.00.007" defer></script>
   </body>
 </html>

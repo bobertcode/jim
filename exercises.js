@@ -206,14 +206,17 @@ function parseField(field, text) {
   return field.type === "int" ? Math.round(value) : Math.round(value * 100) / 100;
 }
 
+// A new exercise starts with what you did last time (session.js:
+// lastSetsFor), else with the defaults
 function newExercise(name) {
   const info = exerciseInfo(name);
   const defaults = KIND_DEFAULTS[info.kind];
+  const last = typeof lastSetsFor === "function" ? lastSetsFor(name, info.kind) : null;
   return {
     id: newId(),
     name,
     kind: info.kind,
-    sets: Array.from({ length: defaults.count }, () => ({ ...defaults.set })),
+    sets: last || Array.from({ length: defaults.count }, () => ({ ...defaults.set })),
   };
 }
 
@@ -396,6 +399,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
                     set.done = !set.done;
                     event.currentTarget.ariaPressed = String(set.done);
                     row.classList.toggle("done", set.done);
+                    markAllDone();
                     onChange(false);
                   },
                 },
@@ -422,6 +426,14 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
       });
 
       const card = el("div", { className: "card exercise-card" });
+      // Every set ticked off: the whole card lights up
+      const markAllDone = () => {
+        const allDone = session && exercise.sets.length > 0 && exercise.sets.every((set) => set.done);
+        if (allDone && !card.classList.contains("all-done") && card.isConnected && !reduceMotion()) {
+          card.animate([{ transform: "scale(1)" }, { transform: "scale(1.025)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
+        }
+        card.classList.toggle("all-done", allDone);
+      };
       const move = (to) => moveExercise(container, exercises, exerciseIndex, to, redraw);
       const remove = () => {
         if (session && exercise.sets.some((set) => set.done) && !confirm(`Remove ${exercise.name} and its done sets?`)) return;
@@ -440,6 +452,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
           "div",
           { className: "exercise-head" },
           grip,
+          exerciseBadge(exercise.name, "round"),
           el("span", { className: "exercise-name", textContent: exercise.name }),
           cardMenu(exercise.name, [
             { label: "Move up", path: ICONS.up, disabled: exerciseIndex === 0, run: () => move(exerciseIndex - 1) },
@@ -462,6 +475,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
           },
         }),
       );
+      markAllDone();
       return card;
     }),
   );
@@ -554,18 +568,37 @@ function cardTops(container) {
   return [...container.children].map((card) => card.getBoundingClientRect().top);
 }
 
-// Redraw, then let the cards glide from where they were (FLIP)
-function redrawSliding(container, oldTops, order, redraw) {
+// Redraw, then let the cards glide from where they were (FLIP). The card
+// that moved (movedTo) lifts up and glows, so you can follow it.
+function redrawSliding(container, oldTops, order, redraw, movedTo = -1) {
   redraw();
-  if (reduceMotion()) return;
   const cards = [...container.children];
+  const moved = cards[movedTo];
+  if (reduceMotion()) return;
   order.forEach((oldIndex, newIndex) => {
     const card = cards[newIndex];
     const from = oldTops[oldIndex];
     if (!card || from === undefined) return;
     const shift = from - card.getBoundingClientRect().top;
-    if (Math.abs(shift) > 1) card.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+    if (Math.abs(shift) < 1) return;
+    if (card === moved) {
+      card.animate(
+        [
+          { transform: `translateY(${shift}px) scale(1)`, zIndex: 5 },
+          { transform: `translateY(${shift * 0.5}px) scale(1.04)`, zIndex: 5, offset: 0.5 },
+          { transform: "translateY(0) scale(1)", zIndex: 5 },
+        ],
+        { duration: 650, easing: "cubic-bezier(.45,0,.2,1)" },
+      );
+    } else {
+      card.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], { duration: 650, easing: "cubic-bezier(.45,0,.2,1)" });
+    }
   });
+  if (moved) {
+    moved.classList.add("just-moved");
+    setTimeout(() => moved.classList.remove("just-moved"), 1100);
+    setTimeout(() => moved.scrollIntoView({ block: "nearest", behavior: "smooth" }), 650);
+  }
 }
 
 function moveExercise(container, exercises, from, to, redraw) {
@@ -576,7 +609,7 @@ function moveExercise(container, exercises, from, to, redraw) {
   exercises.splice(to, 0, moved);
   const [movedIndex] = order.splice(from, 1);
   order.splice(to, 0, movedIndex);
-  redrawSliding(container, oldTops, order, redraw);
+  redrawSliding(container, oldTops, order, redraw, to);
 }
 
 // Drag a card by its handle; the others make room
@@ -654,7 +687,7 @@ function startDrag(event, card, container, exercises, from, redraw) {
     exercises.splice(to, 0, moved);
     const [movedIndex] = order.splice(from, 1);
     order.splice(to, 0, movedIndex);
-    redrawSliding(container, shown, order, redraw);
+    redrawSliding(container, shown, order, redraw, to);
   };
   handle.addEventListener("pointermove", onMove);
   handle.addEventListener("pointerup", onUp);

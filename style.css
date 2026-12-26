@@ -434,7 +434,7 @@ main {
   z-index: 10;
   display: flex;
   gap: 2px;
-  width: min(380px, calc(100% - 32px));
+  width: min(420px, calc(100% - 24px));
   margin: 0 auto;
   padding: 5px;
   border: 1px solid rgb(255 255 255 / 14%);
@@ -447,7 +447,7 @@ main {
   backdrop-filter: blur(24px) saturate(180%);
   /* The active tab is 1.25× as wide: 2 tabs + 1.25 = 3.25 shares of the width
      left after the 5px padding on each side and the 2 gaps of 2px */
-  --tab-share: calc((100% - 14px) / 3.25);
+  --tab-share: calc((100% - 16px) / 4.25); /* 4 tabs, 3 gaps; the active one is 1.25 wide */
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1430,13 +1430,20 @@ dialog.picker-sheet[open] {
 
 .session-head {
   display: grid;
-  grid-template-columns: 64px 1fr 64px;
+  grid-template-columns: 1fr auto 1fr; /* the clock stays centred */
+  align-items: center;
+}
+
+.session-head > :first-child {
+  justify-self: start;
 }
 
 .session-head .finish-button {
+  justify-self: end;
   min-height: 38px;
-  padding: 8px 14px;
+  padding: 8px 18px;
   border-radius: 999px;
+  text-align: center;
 }
 
 .session-title {
@@ -1825,4 +1832,411 @@ dialog.picker-sheet[open] {
 /* The logo follows the colour */
 .logo {
   color: var(--accent);
+}
+
+/* ---------- Exercise cards: round icon, all sets done, just moved ---------- */
+
+.exercise-badge.round {
+  border-radius: 50%;
+}
+
+.exercise-head .exercise-badge.round {
+  width: 54px;
+  height: 54px;
+}
+
+.exercise-head .exercise-badge.round .exercise-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.exercise-badge.mini.round {
+  width: 40px;
+  height: 40px;
+}
+
+.exercise-badge.mini.round .exercise-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.exercise-card {
+  transition: border-color 0.35s, background-color 0.35s, box-shadow 0.35s;
+}
+
+/* Every set ticked off: the card lights up green */
+.exercise-card.all-done {
+  border-color: #22c55e;
+  background-color: color-mix(in srgb, #22c55e 14%, #111827);
+  box-shadow: 0 0 0 1px #22c55e, 0 0 24px rgb(34 197 94 / 0.25);
+}
+
+.exercise-card.all-done .exercise-name::after {
+  content: "  ✓ Done";
+  color: #4ade80;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* Moved up or down: glows for a moment so you can see where it went */
+.exercise-card.just-moved {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 14px 34px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- Summary: exercises open to show their sets ---------- */
+
+.summary-exercise {
+  display: block;
+  padding: 0;
+}
+
+.summary-exercise > summary {
+  display: grid;
+  grid-template-columns: 66px 1fr 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary-exercise > summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary-exercise > summary > svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #9ca3af;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.summary-exercise[open] > summary > svg {
+  transform: rotate(90deg);
+}
+
+.summary-exercise-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.summary-sets {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0 0 0 76px;
+  list-style: none;
+}
+
+.summary-sets li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-sets li .set-number {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.summary-sets li.done .set-number {
+  background: var(--accent-line);
+  color: var(--accent-text);
+}
+
+.summary-set-state {
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.summary-sets li:not(.done) .summary-set-values {
+  color: #9ca3af;
+}
+
+/* ---------- Profile: body ---------- */
+
+.body-field {
+  width: 120px;
+  flex: none;
+}
+
+/* ---------- Progress ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.chart-stats:empty {
+  display: none;
+}
+
+.chart-stat-value {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.chart-title {
+  margin-bottom: -6px;
+}
+
+.chart {
+  position: relative;
+  min-height: 60px;
+}
+
+.chart-svg {
+  display: block;
+  max-width: 100%;
+  touch-action: pan-y; /* swipe sideways to read values, up/down to scroll */
+  user-select: none;
+}
+
+.chart-grid {
+  stroke: #374151;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.chart-base {
+  stroke: #4b5563;
+  stroke-width: 1;
+}
+
+.chart-axis {
+  fill: #9ca3af;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-label {
+  fill: #f9fafb;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-fade-top {
+  stop-color: var(--accent);
+  stop-opacity: 0.22;
+}
+
+.chart-fade-bottom {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.chart-dot {
+  fill: var(--accent);
+  stroke: #1f2937;
+  stroke-width: 2;
+}
+
+.chart-dot.focus {
+  stroke: #f9fafb;
+}
+
+.chart-cross {
+  stroke: #9ca3af;
+  stroke-width: 1;
+}
+
+.chart-bar {
+  fill: color-mix(in srgb, var(--accent) 70%, #1f2937);
+  transition: fill 0.15s;
+}
+
+.chart-bar.current,
+.chart-bar.hover {
+  fill: var(--accent);
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 2;
+  padding: 6px 10px;
+  border: 1px solid #4b5563;
+  border-radius: 10px;
+  background: #111827;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chart-empty {
+  margin: 0;
+  padding: 18px 0;
+  text-align: center;
+}
+
+.measure-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  gap: 8px;
+}
+
+.measure-form input[type="date"] {
+  min-width: 0;
+  padding: 11px 6px 11px 10px;
+  font-size: 15px;
+  background: #111827;
+  color-scheme: dark;
+}
+
+.measure-form .value-field input {
+  background: #111827;
+}
+
+.measure-form .primary-button {
+  padding: 0 18px;
+  border-radius: 12px;
+}
+
+.measure-list summary {
+  color: #9ca3af;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.measure-row {
+  display: grid;
+  grid-template-columns: 1fr auto 28px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #374151;
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-row:last-child {
+  border-bottom: 0;
+}
+
+.select-field select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #374151;
+  border-radius: 12px;
+  background: #111827;
+  color: #f9fafb;
+  font: inherit;
+  font-size: 16px;
+}
+
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.small-segmented button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.group-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.group-row {
+  display: grid;
+  grid-template-columns: 40px 104px minmax(0, 1fr) 40px;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+}
+
+.group-row .exercise-badge {
+  grid-row: span 2;
+}
+
+.group-row-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.group-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #111827;
+  overflow: hidden;
+}
+
+.group-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.4s ease-out;
+}
+
+.group-row-value {
+  text-align: right;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-row-sets {
+  grid-column: 2 / -1;
+}
+
+.group-row.unused {
+  opacity: 0.45;
+}
+
+.group-total {
+  margin: 4px 0 0;
+}
+
+.exercise-card.all-done .check-button[aria-pressed="true"] {
+  border-color: #22c55e;
+  background: #22c55e;
+}
+
+.exercise-card.all-done .set-row.done .set-number {
+  background: color-mix(in srgb, #22c55e 35%, #111827);
+  color: #bbf7d0;
+}
+
+.exercise-card.all-done .set-row.done .value-field input {
+  border-color: color-mix(in srgb, #22c55e 45%, #374151);
+  background: color-mix(in srgb, #22c55e 10%, #111827);
 }

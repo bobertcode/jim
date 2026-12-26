@@ -187,6 +187,39 @@ applyAccent();
 // ---------- Saving preferences ----------
 
 // settings: { unit, distanceUnit, accent } (any of them)
+// Body: height and weight measurements over time (Profile, Progress).
+// Kept with the settings: { heightCm, weights: [{ date: "2026-12-26", kg }] }
+function normalizeBody(raw) {
+  let value = raw;
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = null;
+    }
+  }
+  const heightCm = Number(value?.heightCm);
+  const weights = (Array.isArray(value?.weights) ? value.weights : [])
+    .filter((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry?.date) && Number.isFinite(entry?.kg) && entry.kg > 0)
+    .map((entry) => ({ date: entry.date, kg: entry.kg }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return { heightCm: heightCm > 0 ? heightCm : null, weights };
+}
+
+let bodyData = normalizeBody(store.get("body"));
+
+const todayDate = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+const latestWeight = () => bodyData.weights.at(-1) || null;
+
+// One weight per day: a new one for the same day replaces it
+function setBody(changes) {
+  const next = { ...bodyData, ...changes };
+  setPreferences({ body: next });
+}
+
 function setPreferences(settings, { save = true } = {}) {
   if (settings.unit === "kg" || settings.unit === "lb") unit = settings.unit;
   if (settings.distanceUnit === "km" || settings.distanceUnit === "mi") distanceUnit = settings.distanceUnit;
@@ -194,7 +227,12 @@ function setPreferences(settings, { save = true } = {}) {
   store.set("unit", unit);
   store.set("distanceUnit", distanceUnit);
   store.set("accent", accent);
+  if ("body" in settings) {
+    bodyData = normalizeBody(settings.body);
+    store.set("body", JSON.stringify(bodyData));
+  }
   renderUnit();
+  renderBody();
   applyAccent();
   if (save) saveSettings();
   if (typeof onUnitChange === "function") onUnitChange(); // workouts.js / session.js
@@ -234,7 +272,7 @@ async function saveSettings() {
   if (!user || !sb) return;
   const { error } = await sb
     .from("user_settings")
-    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent }, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent, body: bodyData }, updated_at: new Date().toISOString() });
   if (error && !notSetUp(error)) console.error(error);
 }
 
@@ -347,7 +385,7 @@ $("signOutButton").addEventListener("click", async () => {
 
 // ---------- Pill menu ----------
 
-const VIEWS = ["home", "workouts", "profile"];
+const VIEWS = ["home", "workouts", "progress", "profile"];
 let currentView = "home";
 
 function showView(name) {
@@ -372,6 +410,7 @@ function showView(name) {
   if (name === "home") renderHome();
   if (typeof renderBanner === "function") renderBanner(); // session.js
   if (name === "workouts" && typeof renderWorkouts === "function") renderWorkouts(); // workouts.js
+  if (name === "progress" && typeof renderProgress === "function") renderProgress(); // progress.js
 }
 
 $("tabBar").addEventListener("click", (event) => {
@@ -410,7 +449,65 @@ function renderProfile() {
   $("profileNote").hidden = !memberStatus || memberStatus === "approved";
   $("profileNote").textContent = memberNoteText();
   renderUnit();
+  renderBody();
   checkConnection();
+}
+
+// Profile → Body: height and today's weight
+function renderBody() {
+  const height = $("heightInput");
+  const weight = $("weightInput");
+  if (!height || !weight) return;
+  if (document.activeElement !== height) height.value = bodyData.heightCm ? String(bodyData.heightCm) : "";
+  const last = latestWeight();
+  if (document.activeElement !== weight) weight.value = last ? formatWeight(last.kg) : "";
+  $("weightUnit").textContent = unit;
+  $("weightNote").textContent = last
+    ? `Last measured ${new Date(`${last.date}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`
+    : "Your weight today";
+  if (typeof renderProgress === "function" && currentView === "progress") renderProgress();
+}
+
+function saveBodyField(input, read, apply) {
+  const text = input.value.trim();
+  if (!text) return;
+  const value = read(text);
+  input.classList.toggle("invalid", value === undefined || value === null);
+  if (value === undefined || value === null) return;
+  apply(value);
+}
+
+$("heightInput").addEventListener("change", (event) =>
+  saveBodyField(
+    event.target,
+    (text) => {
+      const cm = Number(text.replace(",", "."));
+      return Number.isFinite(cm) && cm >= 50 && cm <= 260 ? Math.round(cm * 10) / 10 : undefined;
+    },
+    (cm) => setBody({ heightCm: cm }),
+  ),
+);
+
+$("weightInput").addEventListener("change", (event) =>
+  saveBodyField(
+    event.target,
+    (text) => {
+      const kg = parseWeight(text);
+      return kg && kg >= 20 && kg <= 400 ? kg : undefined;
+    },
+    (kg) => addWeight(todayDate(), kg),
+  ),
+);
+
+// A weight for a day (replaces that day's)
+function addWeight(date, kg) {
+  const weights = bodyData.weights.filter((entry) => entry.date !== date);
+  weights.push({ date, kg });
+  setBody({ weights });
+}
+
+function removeWeight(date) {
+  setBody({ weights: bodyData.weights.filter((entry) => entry.date !== date) });
 }
 
 // Shows that the app really talks to Supabase: who is logged in, how fast

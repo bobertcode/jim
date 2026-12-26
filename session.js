@@ -43,6 +43,25 @@ function renderSessionParts() {
   renderBanner();
   if (currentView === "home") renderHome();
   if (currentView === "workouts") renderHistory();
+  if (currentView === "progress" && typeof renderProgress === "function") renderProgress();
+}
+
+// ---------- Remembering your last values ----------
+
+// The sets you did last time for this exercise (without the ticks), so a
+// newly added one starts there. Looks at the running workout, then your
+// history, then your plans. null = never done.
+function lastSetsFor(name, kind) {
+  const key = name.trim().toLowerCase();
+  const fields = KIND_FIELDS[kind] || [];
+  const hasValues = (exercise) => exercise.sets.some((set) => fields.some((field) => set[field.key] != null));
+  const find = (list) =>
+    list.flatMap((item) => item.exercises).find((exercise) => exercise.name.trim().toLowerCase() === key && exercise.kind === kind && hasValues(exercise));
+  const found =
+    (activeSession && find([activeSession])) ||
+    find(sessions) ||
+    find([...workouts].sort((a, b) => String(b.updated_at || b.created_at).localeCompare(String(a.updated_at || a.created_at))));
+  return found ? found.sets.map(({ done, ...values }) => ({ ...values })) : null;
 }
 
 // ---------- Start ----------
@@ -318,6 +337,17 @@ function exerciseLine(exercise) {
   return parts.join(" · ");
 }
 
+// "60 kg × 8", "5 km · 30 min", "45 sec"
+function setText(fields, set) {
+  const value = (field) => {
+    const raw = set[field.key];
+    if (raw == null) return "–";
+    return `${formatField(field, raw)} ${fieldUnit(field)}`;
+  };
+  if (fields.length === 2 && fields[1].key === "reps") return `${value(fields[0])} × ${set.reps ?? "–"}`;
+  return fields.map(value).join(" · ");
+}
+
 function renderSummary(session, justFinished) {
   const done = totals(session.exercises, true);
   const all = totals(session.exercises);
@@ -338,16 +368,41 @@ function renderSummary(session, justFinished) {
     stat(`${done.sets}/${all.sets}`, "sets done"),
   );
 
+  // Each exercise opens to show its sets: weight × reps, done or not
   $("summaryExercises").replaceChildren(
-    ...session.exercises.map((exercise) =>
-      el(
-        "div",
+    ...session.exercises.map((exercise) => {
+      const fields = KIND_FIELDS[exercise.kind];
+      const sets = el(
+        "ol",
+        { className: "summary-sets" },
+        ...exercise.sets.map((set, index) =>
+          el(
+            "li",
+            { className: set.done ? "done" : "" },
+            el("span", { className: "set-number", textContent: String(index + 1) }),
+            el("span", { className: "summary-set-values", textContent: setText(fields, set) }),
+            el("span", { className: "summary-set-state", textContent: set.done ? "Done" : "Skipped" }),
+          ),
+        ),
+      );
+      return el(
+        "details",
         { className: "summary-exercise" + (exerciseTotals(exercise, true).sets ? "" : " skipped") },
-        exerciseBadge(exercise.name, true),
-        el("span", { className: "summary-exercise-name", textContent: exercise.name }),
-        el("span", { className: "muted small", textContent: exerciseLine(exercise) }),
-      ),
-    ),
+        el(
+          "summary",
+          {},
+          exerciseBadge(exercise.name, true),
+          el(
+            "span",
+            { className: "summary-exercise-text" },
+            el("span", { className: "summary-exercise-name", textContent: exercise.name }),
+            el("span", { className: "muted small", textContent: exerciseLine(exercise) }),
+          ),
+          icon(ICONS.chevron),
+        ),
+        sets,
+      );
+    }),
   );
 
   // Right after finishing a plan: keep today's weights for next time
