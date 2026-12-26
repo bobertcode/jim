@@ -355,14 +355,14 @@ function openSummary(session, justFinished = false) {
   $("summaryDialog").scrollTop = 0;
 }
 
-// One line per exercise: "3 sets · 30 reps · 1 500 kg", "5 km · 30 min", "3 × 30 sec"
+// One line per exercise: "3 sets · 30 reps · 1 500 kg", "30 min · 5 km", "3 × 30 sec"
 function exerciseLine(exercise) {
   const done = exerciseTotals(exercise, true);
   if (!done.sets) return "Not done";
   if (exercise.kind === "cardio") {
     const parts = [];
-    if (done.km) parts.push(formatTotalDistance(done.km));
     if (done.min) parts.push(`${Math.round(done.min * 10) / 10} min`);
+    if (done.km) parts.push(formatTotalDistance(done.km));
     return parts.join(" · ") || `${done.sets} done`;
   }
   if (exercise.kind === "time") return `${done.sets} × ${Math.round(done.sec / done.sets)} sec`;
@@ -398,14 +398,14 @@ function smoothToggle(event) {
   };
 }
 
-// "60 kg × 8", "5 km · 30 min", "45 sec"
+// "8 × 60 kg", "30 min · 5 km", "45 sec"
 function setText(fields, set) {
   const value = (field) => {
     const raw = set[field.key];
     if (raw == null) return "–";
     return `${formatField(field, raw)} ${fieldUnit(field)}`;
   };
-  if (fields.length === 2 && fields[1].key === "reps") return `${value(fields[0])} × ${set.reps ?? "–"}`;
+  if (fields[0].key === "reps") return `${set.reps ?? "–"} × ${value(fields[1])}`;
   return fields.map(value).join(" · ");
 }
 
@@ -432,7 +432,7 @@ function renderSummary(session, justFinished) {
     stat(`${done.sets}/${all.sets}`, "sets done"),
   );
 
-  // Each exercise opens to show its sets: weight × reps, done or not
+  // Each exercise opens to show its sets: reps × weight, done or not
   $("summaryExercises").replaceChildren(
     ...session.exercises.map((exercise) => {
       const fields = KIND_FIELDS[exercise.kind];

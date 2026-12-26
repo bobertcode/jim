@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.00.017",
+    "date": "2026-12-26",
+    "changes": [
+      "Finish all sets of an exercise and its card shows how much you lifted in total, and what that's about as heavy as: cats, humans, grand pianos, elephants and more",
+      "Reps now come before weight, and time before distance"
+    ]
+  },
+  {
     "version": "v0.00.016",
     "date": "2026-12-26",
     "changes": [

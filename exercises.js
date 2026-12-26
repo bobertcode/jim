@@ -1,8 +1,8 @@
 // Exercises: the list to pick from, their icons, and what a set holds.
 //
 // Three kinds of exercise:
-//   strength  sets of weight × reps        { kg, reps }   (weight lifted = kg × reps)
-//   cardio    distance and time            { km, min }    (distance travelled)
+//   strength  sets of reps × weight        { reps, kg }   (weight lifted = reps × kg)
+//   cardio    time and distance            { min, km }    (distance travelled)
 //   time      a hold, in seconds           { sec }
 // Weights are saved in kg and distances in km; you see them in your units
 // (app.js: Settings).
@@ -184,12 +184,12 @@ function exerciseIcon(iconName) {
 
 const KIND_FIELDS = {
   strength: [
-    { key: "kg", type: "weight" },
     { key: "reps", type: "int", label: "reps" },
+    { key: "kg", type: "weight" },
   ],
   cardio: [
-    { key: "km", type: "distance" },
     { key: "min", type: "decimal", label: "min" },
+    { key: "km", type: "distance" },
   ],
   time: [{ key: "sec", type: "int", label: "sec" }],
 };
@@ -250,7 +250,7 @@ function normalizeExercise(exercise) {
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
 // ---------- Totals ----------
-// Weight lifted = weight × reps of each set; distance = all distances.
+// Weight lifted = reps × weight of each set; distance = all distances.
 // onlyDone: in a workout, only the sets you ticked off count.
 
 function exerciseTotals(exercise, onlyDone = false) {
@@ -280,6 +280,43 @@ function totals(exercises, onlyDone = false) {
 function formatTotalWeight(kg) {
   const value = unit === "lb" ? kg * LB_PER_KG : kg;
   return `${Math.round(value).toLocaleString()} ${unit}`;
+}
+
+// What a weight is about as heavy as. Rough averages, in kg.
+const COMPARISONS = [
+  { kg: 0.2, emoji: "🍎", one: "apple", many: "apples" },
+  { kg: 1, emoji: "🍍", one: "pineapple", many: "pineapples" },
+  { kg: 2, emoji: "🐇", one: "rabbit", many: "rabbits" },
+  { kg: 4.5, emoji: "🐈", one: "cat", many: "cats" },
+  { kg: 6, emoji: "🎳", one: "bowling ball", many: "bowling balls" },
+  { kg: 12, emoji: "🐕", one: "corgi", many: "corgis" },
+  { kg: 30, emoji: "🦮", one: "golden retriever", many: "golden retrievers" },
+  { kg: 75, emoji: "🧍", one: "human", many: "humans" },
+  { kg: 100, emoji: "🐼", one: "giant panda", many: "giant pandas" },
+  { kg: 190, emoji: "🦁", one: "lion", many: "lions" },
+  { kg: 450, emoji: "🎹", one: "grand piano", many: "grand pianos" },
+  { kg: 700, emoji: "🐄", one: "cow", many: "cows" },
+  { kg: 1400, emoji: "🚗", one: "car", many: "cars" },
+  { kg: 2300, emoji: "🦏", one: "rhino", many: "rhinos" },
+  { kg: 5000, emoji: "🐘", one: "elephant", many: "elephants" },
+  { kg: 8000, emoji: "🦖", one: "T. rex", many: "T. rexes" },
+];
+
+// 900 kg → { emoji: "🧍", text: "12 humans" }; null when nothing was lifted.
+// Only things that fit well (1 to 25 of them, at most 10% off). The seed (the
+// exercise's name) varies which one, but the same total always gives the same.
+function compareWeight(kg, seed = "") {
+  if (!(kg > 0)) return null;
+  const options = COMPARISONS.map((thing) => {
+    const count = Math.max(1, Math.round(kg / thing.kg));
+    return { thing, count, off: Math.abs((count * thing.kg) / kg - 1) };
+  });
+  const good = options.filter(({ count, off }) => count <= 25 && off <= 0.1);
+  const number = [...`${seed}${Math.round(kg)}`].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
+  // Nothing fits: as few as possible when it's huge, else the closest
+  const last = options.at(-1);
+  const { thing, count } = good.length ? good[number % good.length] : last.count > 25 ? last : options.reduce((a, b) => (b.off < a.off ? b : a));
+  return { emoji: thing.emoji, text: `${count.toLocaleString()} ${count === 1 ? thing.one : thing.many}` };
 }
 
 function formatTotalDistance(km) {
@@ -411,6 +448,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
                 input.classList.toggle("invalid", value === undefined);
                 if (value !== undefined) {
                   set[field.key] = value;
+                  renderLifted();
                   onChange(false);
                 }
               },
@@ -456,6 +494,25 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
       });
 
       const card = el("div", { className: "card exercise-card" });
+      // Exercise done: everything lifted in it, and what that's as heavy as
+      const lifted = el("div", { className: "lifted", role: "status" });
+      const renderLifted = () => {
+        const kg = session && exercise.sets.every((set) => set.done) ? exerciseTotals(exercise, true).kg : 0;
+        const like = compareWeight(kg, exercise.name);
+        lifted.replaceChildren(
+          ...(like
+            ? [
+                el("span", { className: "lifted-emoji", ariaHidden: "true", textContent: like.emoji }),
+                el(
+                  "span",
+                  { className: "lifted-text" },
+                  el("strong", { textContent: `You lifted ${formatTotalWeight(kg)}` }),
+                  el("span", { className: "muted small", textContent: `That's about ${like.text}` }),
+                ),
+              ]
+            : []),
+        );
+      };
       // Every set ticked off: the whole card lights up
       const markAllDone = () => {
         const allDone = session && exercise.sets.length > 0 && exercise.sets.every((set) => set.done);
@@ -463,6 +520,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
           card.animate([{ transform: "scale(1)" }, { transform: "scale(1.025)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
         }
         card.classList.toggle("all-done", allDone);
+        renderLifted();
       };
       const move = (to) => moveExercise(container, exercises, exerciseIndex, to, redraw);
       const remove = () => {
@@ -504,6 +562,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
             redraw();
           },
         }),
+        lifted,
       );
       markAllDone();
       return card;
