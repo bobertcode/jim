@@ -1,5 +1,14 @@
 [
   {
+    "version": "v0.00.029",
+    "date": "2026-12-26",
+    "changes": [
+      "React to posted workouts with 💪 🔥 👏 ❤️ 😂 😮",
+      "Comment on posts, reply to comments and react to them",
+      "You can delete your own comments, and any comment on your own posts"
+    ]
+  },
+  {
     "version": "v0.00.028",
     "date": "2026-12-26",
     "changes": [

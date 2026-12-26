@@ -137,3 +137,111 @@ revoke execute on function jim.feed(timestamptz, uuid, int) from public, anon;
 grant execute on function jim.feed(timestamptz, uuid, int) to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ---------- Social: comments and reactions ----------
+-- Everyone who can see a post can comment and react. Replies go one level
+-- deep: a reply's parent is always a comment on the post itself.
+
+create or replace function jim.can_see_post(post uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select traq.is_approved() and exists (
+    select 1 from jim.sessions s
+    where s.id = post and s.posted_at is not null and s.ended_at is not null
+      and (s.user_id = auth.uid() or (traq.is_approved(s.user_id) and traq.are_friends(auth.uid(), s.user_id)))
+  );
+$$;
+
+create or replace function jim.owns_post(post uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from jim.sessions s where s.id = post and s.user_id = auth.uid());
+$$;
+
+create table if not exists jim.comments (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references jim.sessions (id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  parent_id uuid references jim.comments (id) on delete cascade,
+  body text not null check (char_length(btrim(body)) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists comments_session_idx on jim.comments (session_id, created_at);
+create index if not exists comments_parent_idx on jim.comments (parent_id);
+create index if not exists comments_user_idx on jim.comments (user_id);
+
+-- A comment on this post that isn't a reply itself
+create or replace function jim.is_thread(comment uuid, post uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from jim.comments c where c.id = comment and c.session_id = post and c.parent_id is null);
+$$;
+
+-- One reaction per person on a post (comment_id empty) or on a comment
+create table if not exists jim.reactions (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references jim.sessions (id) on delete cascade,
+  comment_id uuid references jim.comments (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  emoji text not null check (emoji in ('💪', '🔥', '👏', '❤️', '😂', '😮')),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists reactions_one_idx on jim.reactions (session_id, user_id, comment_id) nulls not distinct;
+create index if not exists reactions_comment_idx on jim.reactions (comment_id);
+create index if not exists reactions_user_idx on jim.reactions (user_id);
+
+-- Sets your reaction (new_emoji empty: takes it back)
+create or replace function jim.react(post uuid, new_emoji text default null, on_comment uuid default null)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not jim.can_see_post(post) then
+    raise exception 'This post isn''t available any more';
+  end if;
+  if on_comment is not null and not exists (select 1 from jim.comments c where c.id = on_comment and c.session_id = post) then
+    raise exception 'This comment isn''t available any more';
+  end if;
+  if new_emoji is null then
+    delete from jim.reactions r
+    where r.session_id = post and r.user_id = auth.uid() and r.comment_id is not distinct from on_comment;
+  else
+    insert into jim.reactions (session_id, comment_id, user_id, emoji) values (post, on_comment, auth.uid(), new_emoji)
+    on conflict (session_id, user_id, comment_id) do update set emoji = excluded.emoji, created_at = now();
+  end if;
+end;
+$$;
+
+revoke execute on function jim.can_see_post(uuid), jim.owns_post(uuid), jim.is_thread(uuid, uuid), jim.react(uuid, text, uuid) from public, anon;
+grant execute on function jim.can_see_post(uuid), jim.owns_post(uuid), jim.is_thread(uuid, uuid), jim.react(uuid, text, uuid) to authenticated;
+
+alter table jim.comments enable row level security;
+alter table jim.reactions enable row level security;
+-- Who and when are filled in by the database; reactions only through jim.react
+grant select, delete on jim.comments to authenticated;
+grant insert (session_id, parent_id, body) on jim.comments to authenticated;
+grant select on jim.reactions to authenticated;
+
+drop policy if exists "See comments on visible posts" on jim.comments;
+create policy "See comments on visible posts" on jim.comments
+  for select to authenticated
+  using (jim.can_see_post(session_id) and traq.is_approved(user_id));
+
+drop policy if exists "Comment on visible posts" on jim.comments;
+create policy "Comment on visible posts" on jim.comments
+  for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and jim.can_see_post(session_id)
+    and (parent_id is null or jim.is_thread(parent_id, session_id))
+  );
+
+-- Your own comments, and any comment on your post
+drop policy if exists "Delete comments" on jim.comments;
+create policy "Delete comments" on jim.comments
+  for delete to authenticated
+  using ((select traq.is_approved()) and (user_id = (select auth.uid()) or jim.owns_post(session_id)));
+
+drop policy if exists "See reactions on visible posts" on jim.reactions;
+create policy "See reactions on visible posts" on jim.reactions
+  for select to authenticated
+  using (jim.can_see_post(session_id) and traq.is_approved(user_id));
+
+notify pgrst, 'reload schema';

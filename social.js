@@ -16,6 +16,10 @@ const newSocial = () => ({
   people: new Map(), // user id → { id, username, avatar_url }
   posts: [], // jim.feed(), newest first
   more: false, // there are older posts
+  comments: [], // on the loaded posts, oldest first
+  reactions: [], // same; comment_id empty = on the post itself
+  talkId: null, // the post whose comments are open
+  replyTo: null, // the comment you're answering
   shown: FEED_PAGE, // how many cards the feed shows
   results: null, // username search (null = no search)
   searchId: 0,
@@ -123,6 +127,8 @@ function loadSocial() {
       const older = feed.more && last ? social.posts.filter((post) => post.posted_at < last) : [];
       social.posts = [...feed.posts, ...older];
       if (!older.length) social.more = feed.more;
+      await loadTalk(social.posts.map((post) => post.id));
+      if (mine !== social) return;
       social.loaded = true;
       social.failed = "";
     } catch (error) {
@@ -133,6 +139,7 @@ function loadSocial() {
     socialLoading = null;
     renderSocialBadge();
     renderHome();
+    refreshTalk();
   });
   return socialLoading;
 }
@@ -238,7 +245,9 @@ $("feedMore").addEventListener("click", async (event) => {
     if (social.more && feedItems().length < social.shown) {
       const { posts, more } = await loadFeed({ before: social.posts.at(-1).posted_at });
       const known = new Set(social.posts.map((post) => post.id));
-      social.posts.push(...posts.filter((post) => !known.has(post.id)));
+      const fresh = posts.filter((post) => !known.has(post.id));
+      await loadTalk(fresh.map((post) => post.id));
+      social.posts.push(...fresh);
       social.more = more;
     }
   } catch (error) {
@@ -332,8 +341,257 @@ function postCard(post) {
       own && !post.posted_at ? pill("Post to friends", () => postWorkout(own)) : null,
     ),
     count ? list : null,
+    post.posted_at ? talkBar(post.id) : null,
   );
 }
+
+// ---------- Comments and reactions ----------
+// Everyone who sees a post can comment, reply and react (supabase/schema.sql
+// decides). A bar under each post; the comments open in a sheet.
+
+const REACTIONS = { "💪": "Strong", "🔥": "Fire", "👏": "Applause", "❤️": "Love", "😂": "Funny", "😮": "Wow" };
+const SMILE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 14.5q3.5 3.5 7 0M9 9.5h.01M15 9.5h.01";
+const BUBBLE = "M12 4c-5 0-9 3.1-9 7.2 0 2.3 1.3 4.3 3.3 5.6L5.5 20.5l4.3-2.3q1.1.2 2.2.2c5 0 9-3.1 9-7.2S17 4 12 4z";
+
+async function loadTalk(ids) {
+  if (!ids.length) return;
+  const mine = social;
+  const [comments, reactions] = await Promise.all([
+    withData(sb.from("comments").select("id, session_id, user_id, parent_id, body, created_at").in("session_id", ids).order("created_at")),
+    withData(sb.from("reactions").select("session_id, comment_id, user_id, emoji").in("session_id", ids).order("created_at")),
+  ]);
+  await loadPeople([...comments, ...reactions].map((item) => item.user_id).filter((id) => !mine.people.has(id)));
+  if (mine !== social) return;
+  const others = (item) => !ids.includes(item.session_id);
+  social.comments = [...social.comments.filter(others), ...comments];
+  social.reactions = [...social.reactions.filter(others), ...reactions];
+}
+
+// One change after the other, so quick taps arrive in order
+let talkQueue = Promise.resolve();
+function changeTalk(postId, action, message) {
+  const mine = social;
+  const result = talkQueue.then(async () => {
+    const ok = await attempt(action, message);
+    try {
+      if (mine === social) await loadTalk([postId]);
+    } catch (error) {
+      console.error(error);
+    }
+    return ok;
+  });
+  talkQueue = result.then(() => refreshTalk());
+  return result;
+}
+
+const reactionsOn = (postId, commentId = null) => social.reactions.filter((item) => item.session_id === postId && (item.comment_id || null) === commentId);
+
+// Your reaction; the same one again takes it back
+function react(postId, emoji, commentId = null) {
+  if (!username) return openUsername(() => react(postId, emoji, commentId)); // so they know who it's from
+  const mine = reactionsOn(postId, commentId).find((item) => item.user_id === user.id);
+  const next = mine?.emoji === emoji ? null : emoji;
+  // Shown right away; what the database says comes after
+  social.reactions = social.reactions.filter((item) => item !== mine);
+  if (next) social.reactions.push({ session_id: postId, comment_id: commentId, user_id: user.id, emoji });
+  refreshTalk();
+  return changeTalk(postId, () => sb.rpc("react", { post: postId, new_emoji: next, on_comment: commentId }), "Could not save your reaction.");
+}
+
+// "💪 2" for each reaction someone chose, and the button to choose yours
+function reactionButtons(postId, commentId = null) {
+  const all = reactionsOn(postId, commentId);
+  const chips = Object.keys(REACTIONS).flatMap((emoji) => {
+    const some = all.filter((item) => item.emoji === emoji);
+    if (!some.length) return [];
+    const mine = some.some((item) => item.user_id === user.id);
+    return el(
+      "button",
+      { type: "button", className: "talk-button reaction", ariaPressed: String(mine), ariaLabel: `${REACTIONS[emoji]}: ${some.length}`, onclick: () => react(postId, emoji, commentId) },
+      el("span", { textContent: emoji }),
+      String(some.length),
+    );
+  });
+  const add = el("button", { type: "button", className: "talk-button talk-add", ariaLabel: commentId ? "React to this comment" : "React", ariaHasPopup: "true" }, icon(SMILE));
+  add.onclick = () => openReactions(add, postId, commentId);
+  return [...chips, add];
+}
+
+// The six reactions, above the button you tapped
+function openReactions(button, postId, commentId) {
+  const picker = $("reactionPicker");
+  const mine = reactionsOn(postId, commentId).find((item) => item.user_id === user.id)?.emoji;
+  picker.replaceChildren(
+    ...Object.entries(REACTIONS).map(([emoji, name]) =>
+      el("button", {
+        type: "button",
+        ariaLabel: name,
+        ariaPressed: String(emoji === mine),
+        textContent: emoji,
+        onclick: () => {
+          picker.hidePopover();
+          react(postId, emoji, commentId);
+        },
+      }),
+    ),
+  );
+  // An open sheet blocks taps on everything outside it, so the picker goes inside
+  if (picker.matches(":popover-open")) picker.hidePopover();
+  (button.closest("dialog") || document.body).append(picker);
+  picker.showPopover();
+  const from = button.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = picker;
+  picker.style.left = `${Math.max(8, Math.min(from.left + from.width / 2 - width / 2, document.documentElement.clientWidth - width - 8))}px`;
+  picker.style.top = `${from.top - height - 6 >= 8 ? from.top - height - 6 : from.bottom + 6}px`;
+  picker.querySelector('[aria-pressed="true"]')?.focus();
+}
+// It stays where it is, so scrolling closes it
+document.addEventListener("scroll", () => $("reactionPicker").matches(":popover-open") && $("reactionPicker").hidePopover(), { capture: true, passive: true });
+
+const commentsOn = (postId) => social.comments.filter((item) => item.session_id === postId);
+
+function fillTalkBar(bar) {
+  const id = bar.dataset.post;
+  const count = commentsOn(id).length;
+  const text = count ? `${count} ${count === 1 ? "comment" : "comments"}` : "Comment";
+  bar.replaceChildren(
+    ...reactionButtons(id),
+    el("button", { type: "button", className: "talk-button talk-comments", ariaHasPopup: "dialog", onclick: () => openComments(id) }, icon(BUBBLE), text),
+  );
+}
+
+function talkBar(postId) {
+  const bar = el("div", { className: "talk-bar" });
+  bar.dataset.post = postId;
+  fillTalkBar(bar);
+  return bar;
+}
+
+// Every bar on the screen, and the comments when they're open
+function refreshTalk() {
+  if (!user) return;
+  document.querySelectorAll(".talk-bar").forEach(fillTalkBar);
+  if ($("commentsDialog").open) renderComments();
+}
+
+function openComments(postId) {
+  social.talkId = postId;
+  replyTo(null);
+  $("commentInput").value = "";
+  fitComment();
+  renderComments();
+  $("commentsDialog").showModal();
+  $("commentList").scrollTop = 0;
+}
+
+// "now", "5 min", "3 h", "2 d", then the date
+function ago(iso) {
+  const minutes = Math.floor((Date.now() - new Date(iso)) / 6e4);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
+  if (minutes < 7 * 24 * 60) return `${Math.floor(minutes / 1440)} d`;
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+const nameOf = (id) => (id === user.id ? "You" : personName(personOf(id)));
+
+function commentRow(comment) {
+  const mine = comment.user_id === user.id;
+  const person = personOf(comment.user_id);
+  const canDelete = mine || sessions.some((session) => session.id === comment.session_id); // on your post: any
+  const open = () => openPerson(comment.user_id);
+  return el(
+    "div",
+    { className: `comment${comment.parent_id ? " reply" : ""}` },
+    mine ? avatar(person) : el("button", { type: "button", className: "comment-avatar", ariaLabel: `Open ${personName(person)}`, onclick: open }, avatar(person)),
+    el(
+      "div",
+      { className: "comment-main" },
+      el("div", { className: "comment-who" }, el("strong", { textContent: nameOf(comment.user_id) }), el("span", { className: "muted small", textContent: ago(comment.created_at) })),
+      el("p", { className: "comment-text", textContent: comment.body }),
+      el(
+        "div",
+        { className: "comment-actions" },
+        ...reactionButtons(comment.session_id, comment.id),
+        el("button", { type: "button", className: "talk-button", textContent: "Reply", ariaLabel: `Reply to ${nameOf(comment.user_id)}`, onclick: () => replyTo(comment) }),
+        canDelete ? el("button", { type: "button", className: "talk-button", textContent: "Delete", onclick: () => deleteComment(comment) }) : null,
+      ),
+    ),
+  );
+}
+
+function renderComments() {
+  const all = commentsOn(social.talkId);
+  const threads = all.filter((comment) => !comment.parent_id);
+  const reactions = reactionsOn(social.talkId);
+  $("commentReactions").hidden = !reactions.length;
+  $("commentReactions").textContent = reactions.map((item) => `${item.emoji} ${nameOf(item.user_id)}`).join("  ·  ");
+  $("commentList").replaceChildren(...threads.flatMap((comment) => [comment, ...all.filter((reply) => reply.parent_id === comment.id)]).map(commentRow));
+  $("commentsEmpty").hidden = all.length > 0;
+  if (social.replyTo && !all.some((comment) => comment.id === social.replyTo.id)) replyTo(null); // it was deleted
+}
+
+function replyTo(comment) {
+  const input = $("commentInput");
+  social.replyTo = comment;
+  $("replyingTo").hidden = !comment;
+  if (!comment) return;
+  $("replyingName").textContent = `Replying to ${comment.user_id === user.id ? "yourself" : personName(personOf(comment.user_id))}`;
+  // Replies stand under the first comment, so say who a reply to a reply is for
+  if (comment.parent_id && comment.user_id !== user.id && personOf(comment.user_id).username && !input.value.trim()) {
+    input.value = `@${personOf(comment.user_id).username} `;
+    fitComment();
+  }
+  input.focus();
+}
+
+// The field grows with the text, and Send waits for some
+function fitComment() {
+  const input = $("commentInput");
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight + 2}px`;
+  $("commentSend").disabled = !input.value.trim();
+}
+
+async function sendComment() {
+  const input = $("commentInput");
+  const body = input.value.trim();
+  const postId = social.talkId;
+  if (!body || $("commentForm").ariaBusy === "true") return;
+  if (!username) return openUsername(sendComment); // so they know who's writing
+  const answer = social.replyTo;
+  $("commentForm").ariaBusy = "true";
+  $("commentSend").disabled = true;
+  const known = new Set(commentsOn(postId).map((comment) => comment.id));
+  const ok = await changeTalk(postId, () => sb.from("comments").insert({ session_id: postId, parent_id: answer ? answer.parent_id || answer.id : null, body }), "Could not send your comment.");
+  $("commentForm").ariaBusy = "false";
+  if (postId !== social.talkId) return;
+  if (ok) {
+    if (input.value.trim() === body) input.value = "";
+    replyTo(null);
+    refreshTalk();
+    // Show it, wherever it landed
+    const rows = [...$("commentList").children];
+    const all = commentsOn(postId);
+    const order = all.filter((comment) => !comment.parent_id).flatMap((comment) => [comment, ...all.filter((reply) => reply.parent_id === comment.id)]);
+    rows[order.findIndex((comment) => !known.has(comment.id) && comment.user_id === user.id)]?.scrollIntoView({ block: "nearest" });
+  }
+  fitComment();
+}
+
+async function deleteComment(comment) {
+  const replies = social.comments.some((item) => item.parent_id === comment.id);
+  if (!confirm(replies ? "Delete this comment and its replies?" : "Delete this comment?")) return;
+  if (await changeTalk(comment.session_id, () => sb.from("comments").delete().eq("id", comment.id), "Could not delete the comment.")) showToast("Comment deleted.");
+}
+
+$("commentInput").addEventListener("input", fitComment);
+$("commentForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendComment();
+});
+$("replyCancel").addEventListener("click", () => replyTo(null));
 
 // ---------- Posting (the workout's summary) ----------
 
@@ -518,6 +776,7 @@ async function renderPerson() {
   if (!$("personPosts").childElementCount) say("Loading…");
   try {
     const { posts } = await loadFeed({ person: id });
+    await loadTalk(posts.map((post) => post.id));
     if (id !== social.personId) return;
     if (posts.length) $("personPosts").replaceChildren(...posts.map(postCard));
     else say("No posts yet.");

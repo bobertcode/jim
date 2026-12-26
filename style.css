@@ -2969,6 +2969,205 @@ dialog .post {
   padding: 0;
 }
 
+/* Reactions and comments under a post. The buttons look 36 high, but the tap
+   area is 44 */
+.talk-bar,
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.talk-bar {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.talk-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid transparent;
+  border-radius: 18px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.talk-button::after {
+  content: "";
+  position: absolute;
+  inset: -5px -2px;
+}
+
+.talk-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.talk-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.talk-comments {
+  margin-left: auto;
+}
+
+dialog .talk-bar .talk-button:not([aria-pressed="true"]) {
+  background: var(--surface);
+}
+
+.reaction-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--raised);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+.reaction-picker:popover-open {
+  display: flex;
+  animation: menu-in 0.14s ease-out;
+}
+
+.reaction-picker button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.reaction-picker button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction-picker:popover-open {
+    animation: none;
+  }
+}
+
+.comment-reactions {
+  margin: 0 0 8px;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.comment.reply {
+  padding-left: 28px;
+}
+
+.comment .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+
+.comment-avatar {
+  align-self: flex-start;
+  margin: -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.comment-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-who {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.comment-who strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.comment-who .small {
+  flex: none;
+}
+
+.comment-text {
+  margin: 2px 0 8px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.comment-actions .talk-button:not(.reaction, .talk-add) {
+  background: none;
+  color: var(--muted);
+}
+
+.comment-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.replying {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.replying[hidden] {
+  display: none;
+}
+
+.comment-form textarea {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 46px;
+  max-height: 132px;
+  padding: 11px 16px;
+  border-radius: 23px;
+  font-size: 16px; /* no zoom on iPhones */
+  resize: none;
+}
+
+.comment-send {
+  width: 46px;
+  height: 46px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 /* People, sign-ups */
 .person-row,
 .signup-row {

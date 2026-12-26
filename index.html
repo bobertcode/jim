@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=2" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.028" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.029" />
   </head>
 
   <body class="locked">
@@ -571,6 +571,31 @@
       <button id="sessionDiscard" class="link-button danger delete-workout" type="button">Discard workout</button>
     </dialog>
 
+    <!-- Comments on a post (social.js) -->
+    <dialog id="commentsDialog" class="sheet picker-sheet">
+      <div class="sheet-head">
+        <h2>Comments</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p class="muted small comment-reactions" id="commentReactions" hidden></p>
+      <p class="muted" id="commentsEmpty">No comments yet. Say something nice!</p>
+      <div id="commentList" class="picker"></div>
+      <form id="commentForm" class="picker-search comment-form">
+        <div id="replyingTo" class="replying" hidden>
+          <span class="muted small" id="replyingName"></span>
+          <button type="button" class="icon-button tiny" id="replyCancel" aria-label="Don't reply, write a new comment">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <textarea id="commentInput" rows="1" maxlength="500" placeholder="Write a comment" aria-label="Write a comment"></textarea>
+        <button type="submit" class="icon-button comment-send" id="commentSend" aria-label="Send" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+        </button>
+      </form>
+    </dialog>
+
     <!-- Social: find someone by username -->
     <dialog id="friendDialog" class="sheet picker-sheet">
       <div class="sheet-head">
@@ -664,17 +689,20 @@
       </div>
     </dialog>
 
+    <!-- Choose a reaction (social.js) -->
+    <div id="reactionPicker" class="reaction-picker" role="group" aria-label="Reactions" popover></div>
+
     <!-- popover: shows above open sheets too -->
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.028" defer></script>
-    <script src="icons.js?v=0.00.028" defer></script>
-    <script src="exercises.js?v=0.00.028" defer></script>
-    <script src="workouts.js?v=0.00.028" defer></script>
-    <script src="gyms.js?v=0.00.028" defer></script>
-    <script src="session.js?v=0.00.028" defer></script>
-    <script src="progress.js?v=0.00.028" defer></script>
-    <script src="social.js?v=0.00.028" defer></script>
+    <script src="app.js?v=0.00.029" defer></script>
+    <script src="icons.js?v=0.00.029" defer></script>
+    <script src="exercises.js?v=0.00.029" defer></script>
+    <script src="workouts.js?v=0.00.029" defer></script>
+    <script src="gyms.js?v=0.00.029" defer></script>
+    <script src="session.js?v=0.00.029" defer></script>
+    <script src="progress.js?v=0.00.029" defer></script>
+    <script src="social.js?v=0.00.029" defer></script>
   </body>
 </html>
