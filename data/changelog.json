@@ -1,5 +1,14 @@
 [
   {
+    "version": "v0.00.020",
+    "date": "2026-12-26",
+    "changes": [
+      "Home is now your feed: all your own workouts and the ones your friends posted. Workouts you haven't posted say Only you",
+      "Starting a workout moved to the top of Workouts, and This week to the top of Progress",
+      "Comparisons now show what you lifted per rep and in total"
+    ]
+  },
+  {
     "version": "v0.00.019",
     "date": "2026-12-26",
     "changes": [

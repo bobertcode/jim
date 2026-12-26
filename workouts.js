@@ -31,7 +31,6 @@ async function loadWorkouts() {
     workoutsState = "ready";
   }
   if (currentView === "workouts") renderWorkouts();
-  if (currentView === "home") renderHome();
 }
 
 // Logged out
@@ -96,7 +95,11 @@ function renderWorkouts() {
   );
   list.classList.toggle("loading", workoutsState === "loading");
   $("workoutsEmpty").hidden = workoutsState !== "ready" || workouts.length > 0 || pending;
-  if (typeof renderHistory === "function") renderHistory(); // session.js
+  $("plansTitle").hidden = !workouts.length;
+  if (typeof renderHistory === "function") {
+    renderStartCard(); // session.js
+    renderHistory();
+  }
 }
 
 // ---------- + button: new, or from a plan ----------

@@ -12,6 +12,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 function renderProgress() {
   if (!user || currentView !== "progress") return;
   $("progressEmpty").hidden = sessions.length > 0;
+  renderWeek(); // session.js
   renderBodyProgress();
   renderVolume();
   renderExerciseProgress();

@@ -245,20 +245,6 @@ main {
     calc(var(--tab-height) + var(--tab-bottom) + 32px);
 }
 
-.hello {
-  margin: 8px 0 18px;
-}
-
-.hello p {
-  margin: 0;
-  font-size: 15px;
-}
-
-.hello h1 {
-  margin: 2px 0 0;
-  font-size: 34px;
-}
-
 .note {
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -574,9 +560,9 @@ main {
     inset 0 1px 0 rgb(255 255 255 / 15%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  /* The active tab is 1.25× as wide: 4 tabs + 1.25 = 5.25 shares of the width
-     left after the 5px padding on each side and the 4 gaps of 2px */
-  --tab-share: calc((100% - 18px) / 5.25); /* 5 tabs, 4 gaps; the active one is 1.25 wide */
+  /* The active tab is 1.25× as wide: 3 tabs + 1.25 = 4.25 shares of the width
+     left after the 5px padding on each side and the 3 gaps of 2px */
+  --tab-share: calc((100% - 16px) / 4.25); /* 4 tabs, 3 gaps; the active one is 1.25 wide */
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1169,9 +1155,8 @@ input.invalid {
 
 /* Exercise done: what you lifted, and what's as heavy */
 .lifted {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
   margin-top: 10px;
   padding: 10px 14px;
   border-radius: 14px;
@@ -1180,6 +1165,12 @@ input.invalid {
 
 .lifted:empty {
   display: none;
+}
+
+.lifted-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .lifted-emoji {
@@ -2982,9 +2973,20 @@ dialog .post {
   font-variant-numeric: tabular-nums;
 }
 
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.post-actions:empty {
+  display: none;
+}
+
 .post-toggle {
-  min-height: 44px;
-  margin: 4px 0 -8px;
   padding: 0;
 }
 
@@ -3132,12 +3134,4 @@ textarea:focus {
 /* These set their own display, which would win over the hidden attribute */
 :is(.friend-strip, .signup-card, .summary-posted, .tab-badge)[hidden] {
   display: none;
-}
-
-/* Very narrow phones: "Workouts" fits next to four other tabs */
-@media (max-width: 350px) {
-  .tab {
-    font-size: 11px;
-    letter-spacing: -0.02em;
-  }
 }

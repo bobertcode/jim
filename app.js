@@ -514,7 +514,7 @@ $("signOutButton").addEventListener("click", async () => {
 
 // ---------- Pill menu ----------
 
-const VIEWS = ["home", "workouts", "social", "progress", "profile"];
+const VIEWS = ["home", "workouts", "progress", "profile"];
 let currentView = "home";
 
 function showView(name) {
@@ -536,11 +536,13 @@ function showView(name) {
   $("app").scrollTop = 0; // main scrolls, not the page (style.css)
 
   if (name === "profile") renderProfile();
-  if (name === "home") renderHome();
+  if (name === "home") {
+    renderHome();
+    if (typeof loadSocial === "function") loadSocial(); // anything new?
+  }
   if (typeof renderBanner === "function") renderBanner(); // session.js
   if (name === "workouts" && typeof renderWorkouts === "function") renderWorkouts(); // workouts.js
   if (name === "progress" && typeof renderProgress === "function") renderProgress(); // progress.js
-  if (name === "social" && typeof renderSocial === "function") renderSocial(); // social.js
 }
 
 $("tabBar").addEventListener("click", (event) => {
@@ -549,17 +551,10 @@ $("tabBar").addEventListener("click", (event) => {
 });
 
 // ---------- Home ----------
-// The week and its numbers: session.js (renderHomeStats)
+// The feed: social.js
 
 function renderHome() {
-  if (!user) return;
-  $("userName").textContent = displayName();
-  $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-
-  const note = $("memberNote");
-  note.hidden = !memberStatus || memberStatus === "approved";
-  note.textContent = memberNoteText();
-  if (typeof renderHomeStats === "function") renderHomeStats();
+  if (user && typeof renderFeed === "function") renderFeed();
 }
 
 const memberNoteText = () =>
@@ -800,10 +795,7 @@ async function onSession(session) {
   if (currentView === "profile") renderProfile();
   if (typeof loadWorkouts === "function") loadWorkouts(); // workouts.js
   if (typeof loadSessions === "function") loadSessions(); // session.js
-  if (typeof loadSocial === "function") {
-    if (currentView === "social") renderSocial();
-    else loadSocial(); // the number on its tab
-  }
+  if (typeof loadSocial === "function") loadSocial(); // social.js
 }
 
 renderUnit();

@@ -262,6 +262,8 @@ function exerciseTotals(exercise, onlyDone = false) {
     min: exercise.kind === "cardio" ? sets.reduce((sum, set) => sum + (set.min || 0), 0) : 0,
     sec: exercise.kind === "time" ? sets.reduce((sum, set) => sum + (set.sec || 0), 0) : 0,
     reps: exercise.kind === "strength" ? sets.reduce((sum, set) => sum + (set.reps || 0), 0) : 0,
+    // Only the reps that had a weight
+    loadedReps: exercise.kind === "strength" ? sets.reduce((sum, set) => sum + (set.kg ? set.reps || 0 : 0), 0) : 0,
   };
 }
 
@@ -272,7 +274,7 @@ function totals(exercises, onlyDone = false) {
       Object.keys(sum).forEach((key) => (sum[key] += one[key]));
       return sum;
     },
-    { sets: 0, kg: 0, km: 0, min: 0, sec: 0, reps: 0 },
+    { sets: 0, kg: 0, km: 0, min: 0, sec: 0, reps: 0, loadedReps: 0 },
   );
 }
 
@@ -336,14 +338,21 @@ function compareTo(things, total, seed = "") {
   return { emoji: thing.emoji, text: `${count.toLocaleString()} ${count === 1 ? thing.one : thing.many}` };
 }
 
-// done: from exerciseTotals or totals → [{ emoji, text, kind }], weight first
-const comparisons = (done, seed) =>
-  [
-    { kind: "weight", ...compareTo(WEIGHT_THINGS, done.kg, seed) },
-    { kind: "distance", ...compareTo(DISTANCE_THINGS, done.km, seed) },
-  ].filter((like) => like.text);
+// done: from exerciseTotals or totals → what one rep, all the weight and all
+// the distance are like: [{ kind: "rep" | "weight" | "distance", amount, emoji, text }].
+// One rep = the average, when the sets had different weights.
+function comparisons(done, seed) {
+  const perRep = done.loadedReps ? done.kg / done.loadedReps : 0;
+  const rep = `${formatWeight(perRep)} ${unit}`;
+  return [
+    // With a single rep it's the same as the total
+    done.loadedReps > 1 && { kind: "rep", amount: rep, ...compareTo(WEIGHT_THINGS, perRep, `${seed} rep`) },
+    { kind: "weight", amount: formatTotalWeight(done.kg), ...compareTo(WEIGHT_THINGS, done.kg, seed) },
+    { kind: "distance", amount: formatTotalDistance(done.km), ...compareTo(DISTANCE_THINGS, done.km, seed) },
+  ].filter((like) => like && like.text);
+}
 
-// One small line: "🦁 About 9 lions"; null when there's nothing to compare
+// Small lines: "🧍 1 human per rep", "🦁 9 lions in total"; null when there's nothing to compare
 function likeLine(done, seed) {
   const likes = comparisons(done, seed);
   if (!likes.length) return null;
@@ -351,7 +360,7 @@ function likeLine(done, seed) {
     "span",
     { className: "like-line muted small" },
     ...likes.map((like) =>
-      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), el("span", { textContent: `About ${like.text}` })),
+      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), el("span", { textContent: `About ${like.text}${{ rep: " per rep", weight: " in total", distance: "" }[like.kind]}` })),
     ),
   );
 }
@@ -535,19 +544,23 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
       const lifted = el("div", { className: "lifted", role: "status" });
       const renderLifted = () => {
         const done = exerciseTotals(exercise, true);
-        const [like] = session && done.sets === exercise.sets.length ? comparisons(done, exercise.name) : [];
+        const likes = session && done.sets === exercise.sets.length ? comparisons(done, exercise.name) : [];
+        const mixed = new Set(exercise.sets.filter((set) => set.kg && set.reps).map((set) => set.kg)).size > 1;
+        const title = { rep: (like) => `${like.amount} per rep${mixed ? " on average" : ""}`, weight: (like) => `${like.amount} in total`, distance: (like) => `You covered ${like.amount}` };
         lifted.replaceChildren(
-          ...(like
-            ? [
-                el("span", { className: "lifted-emoji", ariaHidden: "true", textContent: like.emoji }),
-                el(
-                  "span",
-                  { className: "lifted-text" },
-                  el("strong", { textContent: like.kind === "weight" ? `You lifted ${formatTotalWeight(done.kg)}` : `You covered ${formatTotalDistance(done.km)}` }),
-                  el("span", { className: "muted small", textContent: `That's about ${like.text}` }),
-                ),
-              ]
-            : []),
+          ...likes.map((like) =>
+            el(
+              "div",
+              { className: "lifted-row" },
+              el("span", { className: "lifted-emoji", ariaHidden: "true", textContent: like.emoji }),
+              el(
+                "span",
+                { className: "lifted-text" },
+                el("strong", { textContent: title[like.kind](like) }),
+                el("span", { className: "muted small", textContent: `That's about ${like.text}` }),
+              ),
+            ),
+          ),
         );
       };
       // Every set ticked off: the whole card lights up

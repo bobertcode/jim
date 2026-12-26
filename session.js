@@ -2,7 +2,7 @@
 // (saved as you type, so a reload or another device carries on), Finish saves
 // the end time and shows the summary: duration, weight lifted, distance.
 // Saved in jim.sessions (supabase/schema.sql). Also: History (Workouts page)
-// and Home's week.
+// the start card (Workouts page) and this week (Progress page).
 
 let sessions = []; // finished workouts, newest first
 let activeSession = null; // the one running now: { id, workout_id, name, started_at, exercises }
@@ -42,7 +42,10 @@ function resetSessions() {
 function renderSessionParts() {
   renderBanner();
   if (currentView === "home") renderHome();
-  if (currentView === "workouts") renderHistory();
+  if (currentView === "workouts") {
+    renderStartCard();
+    renderHistory();
+  }
   if (currentView === "progress" && typeof renderProgress === "function") renderProgress();
 }
 
@@ -121,7 +124,7 @@ async function beginSession(workout) {
   openSessionSheet();
 }
 
-// Home → Start workout: pick a plan (or none)
+// Workouts → Choose another workout: pick a plan (or none)
 function openStartSheet() {
   if (activeSession) {
     openSessionSheet();
@@ -167,9 +170,9 @@ function lastDoneText(plan) {
   return days <= 0 ? "done today" : days === 1 ? "last done yesterday" : `last done ${days} days ago`;
 }
 
-let shownPlan = null; // the plan on Home's card: Start starts exactly that one
-$("homeStartButton").addEventListener("click", () => (shownPlan && !activeSession ? startSession(shownPlan) : openStartSheet()));
-$("homeOtherButton").addEventListener("click", openStartSheet);
+let shownPlan = null; // the plan on the start card: Start starts exactly that one
+$("startButton").addEventListener("click", () => (shownPlan && !activeSession ? startSession(shownPlan) : openStartSheet()));
+$("startOther").addEventListener("click", openStartSheet);
 
 // ---------- The running workout ----------
 
@@ -210,6 +213,7 @@ function onSessionUnitChange() {
   if ($("sessionDialog").open) renderSession();
   if ($("summaryDialog").open && summaryShown) renderSummary(summaryShown, summaryJustFinished);
   if (currentView === "workouts") renderHistory();
+  if (currentView === "home") renderHome();
 }
 
 $("sessionAddExercise").addEventListener("click", () =>
@@ -330,8 +334,8 @@ setInterval(() => {
 
 function renderBanner() {
   const banner = $("activeBanner");
-  // Home has its own big card for it
-  banner.hidden = !activeSession || currentView === "home";
+  // The Workouts page has its own big card for it
+  banner.hidden = !activeSession || currentView === "workouts";
   if (!activeSession) return;
   $("bannerName").textContent = activeSession.name;
   tick();
@@ -480,7 +484,7 @@ function renderSummary(session, justFinished) {
           "span",
           { className: "lifted-text" },
           el("strong", { textContent: `About ${like.text}` }),
-          el("span", { className: "muted small", textContent: like.kind === "weight" ? "All the weight you lifted" : "All the distance you covered" }),
+          el("span", { className: "muted small", textContent: { rep: `Per rep, ${like.amount} on average`, weight: "All the weight you lifted", distance: "All the distance you covered" }[like.kind] }),
         ),
       ),
     ),
@@ -612,7 +616,7 @@ function renderHistory() {
   );
 }
 
-// ---------- Home: this week ----------
+// ---------- Progress: this week ----------
 
 function startOfWeek() {
   const day = new Date();
@@ -621,30 +625,32 @@ function startOfWeek() {
   return day;
 }
 
-function renderHomeStats() {
-  // The big card: the running workout, or start one
-  $("homeActive").hidden = !activeSession;
-  $("homeIdle").hidden = Boolean(activeSession);
+// Workouts → the big card: the running workout, or start one
+function renderStartCard() {
+  $("startRunning").hidden = !activeSession;
+  $("startIdle").hidden = Boolean(activeSession);
   if (activeSession) {
-    $("homeActiveName").textContent = activeSession.name;
-    $("homeActiveCrew").replaceChildren(...crew(activeSession.exercises));
+    $("runningName").textContent = activeSession.name;
+    $("runningCrew").replaceChildren(...crew(activeSession.exercises));
     const done = totals(activeSession.exercises, true);
     const all = totals(activeSession.exercises);
-    $("homeActiveSets").textContent = `${done.sets} of ${all.sets} sets done`;
+    $("runningSets").textContent = `${done.sets} of ${all.sets} sets done`;
     tick();
   } else {
     shownPlan = nextPlan();
-    $("homeCrew").replaceChildren(...(shownPlan ? crew(shownPlan.exercises) : []));
-    $("homeIdleTitle").textContent = shownPlan ? shownPlan.name : "Start a workout";
-    $("homeIdleText").textContent = shownPlan
+    $("startCrew").replaceChildren(...(shownPlan ? crew(shownPlan.exercises) : []));
+    $("startTitle").textContent = shownPlan ? shownPlan.name : "Start a workout";
+    $("startText").textContent = shownPlan
       ? `${workoutSummary(shownPlan)}, ${lastDoneText(shownPlan)}`
       : workouts.length
         ? "Pick one of your workouts, or start an empty one."
-        : "Start an empty workout, or create a plan under Workouts.";
-    $("homeOtherButton").hidden = !shownPlan;
+        : "Start an empty workout, or tap New to create a plan.";
+    $("startOther").hidden = !shownPlan;
   }
+}
 
-  // This week, Monday first: the days you trained
+// This week, Monday first: the days you trained
+function renderWeek() {
   const monday = startOfWeek();
   const thisWeek = sessions.filter((session) => new Date(session.started_at) >= monday);
   const trained = new Map(thisWeek.map((session) => [(new Date(session.started_at).getDay() + 6) % 7, session]));
@@ -684,4 +690,4 @@ function renderHomeStats() {
   $("statDistance").textContent = formatTotalDistance(week.km);
 }
 
-$("homeContinueButton").addEventListener("click", openSessionSheet);
+$("continueButton").addEventListener("click", openSessionSheet);

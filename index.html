@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.019" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.020" />
   </head>
 
   <body class="locked">
@@ -91,72 +91,10 @@
         <span class="banner-clock" data-clock>0:00</span>
       </button>
 
-      <!-- ---------- Home ---------- -->
+      <!-- ---------- Home: your workouts and your friends' posts (social.js) ---------- -->
       <section id="homeView" class="view">
-        <section class="hello">
-          <p class="muted" id="today"></p>
-          <h1>Hey, <span id="userName">there</span></h1>
-        </section>
-
-        <p id="memberNote" class="note" hidden></p>
-
-        <!-- No workout running: the plan whose turn it is (session.js) -->
-        <section class="card hero" id="homeIdle">
-          <div class="crew" id="homeCrew" aria-hidden="true"></div>
-          <h2 class="hero-title" id="homeIdleTitle">Start a workout</h2>
-          <p class="muted hero-text" id="homeIdleText"></p>
-          <button id="homeStartButton" class="primary-button wide" type="button">Start workout</button>
-          <button id="homeOtherButton" class="link-button" type="button" hidden>Choose another workout</button>
-        </section>
-
-        <!-- A workout is running -->
-        <section class="card hero" id="homeActive" hidden>
-          <div class="crew" id="homeActiveCrew" aria-hidden="true"></div>
-          <div class="hero-row">
-            <h2 class="hero-title" id="homeActiveName"></h2>
-            <div class="hero-clock" data-clock>0:00</div>
-          </div>
-          <p class="muted hero-text" id="homeActiveSets"></p>
-          <button id="homeContinueButton" class="primary-button wide" type="button">Continue workout</button>
-        </section>
-
-        <h2 class="section-title">This week</h2>
-        <section class="card">
-          <ul class="week" id="week"></ul>
-          <div class="stats">
-            <div><div class="stat-value" id="statWorkouts">0</div><div class="stat-label">workouts</div></div>
-            <div><div class="stat-value" id="statTime">0 min</div><div class="stat-label">time trained</div></div>
-            <div><div class="stat-value" id="statWeight">0 kg</div><div class="stat-label">weight lifted</div></div>
-            <div><div class="stat-value" id="statDistance">0 km</div><div class="stat-label">distance</div></div>
-          </div>
-        </section>
-      </section>
-
-      <!-- ---------- Workouts: your plans (workouts.js) ---------- -->
-      <section id="workoutsView" class="view" hidden>
         <div class="view-head">
-          <h1 class="view-title">Workouts</h1>
-          <button id="addWorkoutButton" class="add-button" type="button" aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            New
-          </button>
-        </div>
-        <p id="workoutsMessage" class="note" hidden></p>
-        <div id="workoutList" class="workout-list"></div>
-        <div id="workoutsEmpty" class="empty" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" /></svg>
-          <p><strong>No workouts yet</strong></p>
-          <p class="muted">Tap New to build your first one, or start from a ready-made plan.</p>
-        </div>
-
-        <h2 class="section-title" id="historyTitle" hidden>History</h2>
-        <div id="historyList" class="history-list"></div>
-      </section>
-
-      <!-- ---------- Social: your friends' workouts (social.js) ---------- -->
-      <section id="socialView" class="view" hidden>
-        <div class="view-head">
-          <h1 class="view-title">Social</h1>
+          <h1 class="view-title">Home</h1>
           <button id="openAddFriend" class="add-button" type="button" aria-haspopup="dialog" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Add friend
@@ -185,11 +123,64 @@
         </div>
       </section>
 
+      <!-- ---------- Workouts: your plans (workouts.js) ---------- -->
+      <section id="workoutsView" class="view" hidden>
+        <div class="view-head">
+          <h1 class="view-title">Workouts</h1>
+          <button id="addWorkoutButton" class="add-button" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            New
+          </button>
+        </div>
+        <p id="workoutsMessage" class="note" hidden></p>
+        <!-- No workout running: the plan whose turn it is (session.js) -->
+        <section class="card hero" id="startIdle">
+          <div class="crew" id="startCrew" aria-hidden="true"></div>
+          <h2 class="hero-title" id="startTitle">Start a workout</h2>
+          <p class="muted hero-text" id="startText"></p>
+          <button id="startButton" class="primary-button wide" type="button">Start workout</button>
+          <button id="startOther" class="link-button" type="button" hidden>Choose another workout</button>
+        </section>
+
+        <!-- A workout is running -->
+        <section class="card hero" id="startRunning" hidden>
+          <div class="crew" id="runningCrew" aria-hidden="true"></div>
+          <div class="hero-row">
+            <h2 class="hero-title" id="runningName"></h2>
+            <div class="hero-clock" data-clock>0:00</div>
+          </div>
+          <p class="muted hero-text" id="runningSets"></p>
+          <button id="continueButton" class="primary-button wide" type="button">Continue workout</button>
+        </section>
+
+        <h2 class="section-title" id="plansTitle" hidden>Your plans</h2>
+        <div id="workoutList" class="workout-list"></div>
+        <div id="workoutsEmpty" class="empty" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" /></svg>
+          <p><strong>No plans yet</strong></p>
+          <p class="muted">Tap New to build your first one, or start from a ready-made plan.</p>
+        </div>
+
+        <h2 class="section-title" id="historyTitle" hidden>History</h2>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
       <!-- ---------- Profile & settings ---------- -->
       <!-- ---------- Progress (progress.js) ---------- -->
       <section id="progressView" class="view" hidden>
         <h1 class="view-title">Progress</h1>
         <p id="progressEmpty" class="note" hidden>Finish a workout and your progress shows up here.</p>
+
+        <h2 class="section-title">This week</h2>
+        <section class="card">
+          <ul class="week" id="week"></ul>
+          <div class="stats">
+            <div><div class="stat-value" id="statWorkouts">0</div><div class="stat-label">workouts</div></div>
+            <div><div class="stat-value" id="statTime">0 min</div><div class="stat-label">time trained</div></div>
+            <div><div class="stat-value" id="statWeight">0 kg</div><div class="stat-label">weight lifted</div></div>
+            <div><div class="stat-value" id="statDistance">0 km</div><div class="stat-label">distance</div></div>
+          </div>
+        </section>
 
         <h2 class="section-title">Body weight</h2>
         <div class="card chart-card">
@@ -386,20 +377,13 @@
           <path d="M5 10v10h14V10" />
         </svg>
         <span>Home</span>
+        <b class="tab-badge" id="socialBadge" hidden></b>
       </button>
       <button class="tab" type="button" data-view="workouts">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
         </svg>
         <span>Workouts</span>
-      </button>
-      <button class="tab" type="button" data-view="social">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="9" cy="8" r="3.5" />
-          <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.4a6.5 6.5 0 0 1 3 5.6" />
-        </svg>
-        <span>Social</span>
-        <b class="tab-badge" id="socialBadge" hidden></b>
       </button>
       <button class="tab" type="button" data-view="progress">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -656,13 +640,13 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.019" defer></script>
-    <script src="icons.js?v=0.00.019" defer></script>
-    <script src="exercises.js?v=0.00.019" defer></script>
-    <script src="workouts.js?v=0.00.019" defer></script>
-    <script src="gyms.js?v=0.00.019" defer></script>
-    <script src="session.js?v=0.00.019" defer></script>
-    <script src="progress.js?v=0.00.019" defer></script>
-    <script src="social.js?v=0.00.019" defer></script>
+    <script src="app.js?v=0.00.020" defer></script>
+    <script src="icons.js?v=0.00.020" defer></script>
+    <script src="exercises.js?v=0.00.020" defer></script>
+    <script src="workouts.js?v=0.00.020" defer></script>
+    <script src="gyms.js?v=0.00.020" defer></script>
+    <script src="session.js?v=0.00.020" defer></script>
+    <script src="progress.js?v=0.00.020" defer></script>
+    <script src="social.js?v=0.00.020" defer></script>
   </body>
 </html>
