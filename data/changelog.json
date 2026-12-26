@@ -1,5 +1,12 @@
 [
   {
+    "version": "v0.00.023",
+    "date": "2026-12-26",
+    "changes": [
+      "The numbers in the comparisons are bold"
+    ]
+  },
+  {
     "version": "v0.00.022",
     "date": "2026-12-26",
     "changes": [

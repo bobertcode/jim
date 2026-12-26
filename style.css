@@ -1210,6 +1210,12 @@ input.invalid {
   margin-top: 6px;
 }
 
+/* The number in a comparison: bold and brighter than its text */
+:is(.like, .lifted-row) b {
+  color: var(--text);
+  font-weight: 750;
+}
+
 .like {
   display: inline-flex;
   align-items: center;

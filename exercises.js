@@ -375,7 +375,7 @@ const DISTANCE_THINGS = [
   { size: 0.07, emoji: "✈️", one: "jumbo jet", many: "jumbo jets in a row" },
   { size: 0.093, emoji: "🗽", one: "Statue of Liberty", many: "Statues of Liberty stacked up" },
   { size: 0.096, emoji: "🕰️", one: "Big Ben", many: "Big Bens stacked up" },
-  { size: 0.1, emoji: "👟", one: "100 m sprint", many: "100 m sprints" },
+  { size: 0.1, emoji: "👟", one: "sprint over 100 m", many: "sprints over 100 m" },
   { size: 0.105, emoji: "⚽", one: "football pitch", many: "football pitches" },
   { size: 0.135, emoji: "🎡", one: "London Eye", many: "London Eyes stacked up" },
   { size: 0.139, emoji: "🐪", one: "Great Pyramid", many: "Great Pyramids stacked up" },
@@ -419,12 +419,18 @@ function compareTo(things, total, seed = "") {
     return { thing, count, off: Math.abs((count * thing.size) / total - 1) };
   });
   const good = options.filter(({ count, off }) => count <= 25 && off <= 0.1);
-  const number = [...`${seed}${Math.round(total * 10) / 10}`].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
+  const pick = [...`${seed}${Math.round(total * 10) / 10}`].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
   // Nothing fits: as few as possible when it's huge, else the closest
   const last = options.at(-1);
-  const { thing, count } = good.length ? good[number % good.length] : last.count > 25 ? last : options.reduce((a, b) => (b.off < a.off ? b : a));
-  return { emoji: thing.emoji, text: `${count.toLocaleString()} ${count === 1 ? thing.one : thing.many}` };
+  const { thing, count } = good.length ? good[pick % good.length] : last.count > 25 ? last : options.reduce((a, b) => (b.off < a.off ? b : a));
+  const number = count.toLocaleString();
+  const what = count === 1 ? thing.one : thing.many;
+  return { emoji: thing.emoji, number, what, text: `${number} ${what}` };
 }
+
+// "About 5 corgis per rep" with the 5 in bold
+const likeText = (className, before, like, after = "") =>
+  el("span", { className }, `${before} `, el("b", { textContent: like.number }), ` ${like.what}${after}`);
 
 // done: from exerciseTotals or totals → what one rep, all the weight and all
 // the distance are like: [{ kind: "rep" | "weight" | "distance", amount, emoji, text }].
@@ -448,7 +454,7 @@ function likeLine(done, seed) {
     "span",
     { className: "like-line muted small" },
     ...likes.map((like) =>
-      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), el("span", { textContent: `About ${like.text}${{ rep: " per rep", weight: " in total", distance: "" }[like.kind]}` })),
+      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), likeText("", "About", like, { rep: " per rep", weight: " in total", distance: "" }[like.kind])),
     ),
   );
 }
@@ -645,7 +651,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
                 "span",
                 { className: "lifted-text" },
                 el("strong", { textContent: title[like.kind](like) }),
-                el("span", { className: "muted small", textContent: `That's about ${like.text}` }),
+                likeText("muted small", "That's about", like),
               ),
             ),
           ),
