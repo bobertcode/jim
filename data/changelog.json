@@ -1,5 +1,15 @@
 [
   {
+    "version": "v0.00.004",
+    "date": "2026-12-26",
+    "changes": [
+      "The animals now do the exercises: the frog squats, the monkey does pull-ups, the dog runs, …",
+      "Even bigger icons, so you can see what each animal is doing",
+      "Pick your own colour in Profile → Settings (16 colours to choose from)",
+      "The new default colour is sky blue instead of lime green"
+    ]
+  },
+  {
     "version": "v0.00.003",
     "date": "2026-12-26",
     "changes": [

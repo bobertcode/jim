@@ -51,7 +51,7 @@ function workoutSummary(workout) {
 
 // A row of small exercise icons (at most 4, then "+3")
 function iconStrip(exercises) {
-  const shown = exercises.slice(0, 4).map((exercise) => exerciseBadge(exercise.name, true));
+  const shown = exercises.slice(0, 4).map((exercise) => exerciseBadge(exercise.name, "mini"));
   const more = exercises.length - shown.length;
   return el("div", { className: "icon-strip" }, ...shown, more > 0 ? el("span", { className: "muted small", textContent: `+${more}` }) : null);
 }

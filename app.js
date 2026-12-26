@@ -126,13 +126,76 @@ function parseDistance(text) {
   return Math.round(km * 10000) / 10000;
 }
 
-// settings: { unit, distanceUnit } (either or both)
-function setUnits(settings, { save = true } = {}) {
+// ---------- Colour ----------
+// One accent colour of your choice; the tints are mixed from it in style.css.
+
+const ACCENTS = [
+  ["sky", "Sky", "#38bdf8"],
+  ["blue", "Blue", "#60a5fa"],
+  ["indigo", "Indigo", "#818cf8"],
+  ["violet", "Violet", "#a78bfa"],
+  ["purple", "Purple", "#c084fc"],
+  ["pink", "Pink", "#f472b6"],
+  ["rose", "Rose", "#fb7185"],
+  ["red", "Red", "#f87171"],
+  ["orange", "Orange", "#fb923c"],
+  ["amber", "Amber", "#fbbf24"],
+  ["yellow", "Yellow", "#facc15"],
+  ["lime", "Lime", "#a3e635"],
+  ["green", "Green", "#4ade80"],
+  ["emerald", "Emerald", "#34d399"],
+  ["teal", "Teal", "#2dd4bf"],
+  ["cyan", "Cyan", "#22d3ee"],
+].map(([id, name, color]) => ({ id, name, color }));
+
+const accentColor = (id) => (ACCENTS.find((item) => item.id === id) || ACCENTS[0]).color;
+let accent = ACCENTS.some((item) => item.id === store.get("accent")) ? store.get("accent") : "sky";
+
+// The app's logo (also the browser tab icon) in a colour
+const logoSvg = (color) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1f2937"/>` +
+  `<g transform="rotate(-30 256 256)" fill="${color}"><rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/>` +
+  `<rect x="96" y="166" width="52" height="180" rx="18"/><rect x="364" y="166" width="52" height="180" rx="18"/>` +
+  `<rect x="56" y="196" width="44" height="120" rx="16"/><rect x="412" y="196" width="44" height="120" rx="16"/></g></svg>`;
+
+function applyAccent() {
+  const color = accentColor(accent);
+  document.documentElement.style.setProperty("--accent", color);
+  const favicon = document.querySelector('link[rel="icon"]');
+  if (favicon) favicon.href = `data:image/svg+xml,${encodeURIComponent(logoSvg(color))}`;
+  document.querySelectorAll("#swatches .swatch").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.accent === accent));
+  });
+}
+
+$("swatches").replaceChildren(
+  ...ACCENTS.map((item) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "swatch";
+    button.dataset.accent = item.id;
+    button.title = item.name;
+    button.setAttribute("aria-label", item.name);
+    button.style.setProperty("--swatch", item.color);
+    button.addEventListener("click", () => setPreferences({ accent: item.id }));
+    return button;
+  }),
+);
+
+applyAccent();
+
+// ---------- Saving preferences ----------
+
+// settings: { unit, distanceUnit, accent } (any of them)
+function setPreferences(settings, { save = true } = {}) {
   if (settings.unit === "kg" || settings.unit === "lb") unit = settings.unit;
   if (settings.distanceUnit === "km" || settings.distanceUnit === "mi") distanceUnit = settings.distanceUnit;
+  if (ACCENTS.some((item) => item.id === settings.accent)) accent = settings.accent;
   store.set("unit", unit);
   store.set("distanceUnit", distanceUnit);
+  store.set("accent", accent);
   renderUnit();
+  applyAccent();
   if (save) saveSettings();
   if (typeof onUnitChange === "function") onUnitChange(); // workouts.js / session.js
 }
@@ -148,12 +211,12 @@ function renderUnit() {
 
 $("unitSwitch").addEventListener("click", (event) => {
   const button = event.target.closest("[data-unit]");
-  if (button) setUnits({ unit: button.dataset.unit });
+  if (button) setPreferences({ unit: button.dataset.unit });
 });
 
 $("distanceSwitch").addEventListener("click", (event) => {
   const button = event.target.closest("[data-unit]");
-  if (button) setUnits({ distanceUnit: button.dataset.unit });
+  if (button) setPreferences({ distanceUnit: button.dataset.unit });
 });
 
 // Settings are kept on this device and in the account (jim.user_settings), so
@@ -164,14 +227,14 @@ async function loadSettings() {
     if (!notSetUp(error)) console.error(error);
     return;
   }
-  if (data?.settings) setUnits(data.settings, { save: false });
+  if (data?.settings) setPreferences(data.settings, { save: false });
 }
 
 async function saveSettings() {
   if (!user || !sb) return;
   const { error } = await sb
     .from("user_settings")
-    .upsert({ user_id: user.id, settings: { unit, distanceUnit }, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent }, updated_at: new Date().toISOString() });
   if (error && !notSetUp(error)) console.error(error);
 }
 

@@ -5,7 +5,7 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <g transform="rotate(-30 256 256)" fill="#84cc16">
+  <g transform="rotate(-30 256 256)" fill="#38bdf8">
     <rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/>
     <rect x="96" y="166" width="52" height="180" rx="18"/>
     <rect x="364" y="166" width="52" height="180" rx="18"/>

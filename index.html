@@ -17,14 +17,14 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.003" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.004" />
   </head>
 
   <body class="locked">
     <!-- Logged out: log in or sign up first. Same accounts as traq (one Supabase project) -->
     <section id="authGate" class="auth-gate">
       <header class="brand">
-        <img class="brand-logo" src="./icons/icon.svg?v=1" alt="" width="112" height="112" />
+        <svg class="brand-logo logo" viewBox="0 0 512 512" width="112" height="112" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1f2937"/><g transform="rotate(-30 256 256)" fill="currentColor"><rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/><rect x="96" y="166" width="52" height="180" rx="18"/><rect x="364" y="166" width="52" height="180" rx="18"/><rect x="56" y="196" width="44" height="120" rx="16"/><rect x="412" y="196" width="44" height="120" rx="16"/></g></svg>
         <h1 class="brand-title">jim</h1>
         <p class="brand-slogan">lift. log. repeat.</p>
       </header>
@@ -73,7 +73,7 @@
     <main id="app" hidden>
       <header class="topbar">
         <div class="app-brand">
-          <img src="./icons/icon.svg?v=1" alt="" width="28" height="28" />
+          <svg class="topbar-logo logo" viewBox="0 0 512 512" width="28" height="28" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1f2937"/><g transform="rotate(-30 256 256)" fill="currentColor"><rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/><rect x="96" y="166" width="52" height="180" rx="18"/><rect x="364" y="166" width="52" height="180" rx="18"/><rect x="56" y="196" width="44" height="120" rx="16"/><rect x="412" y="196" width="44" height="120" rx="16"/></g></svg>
           <span>jim</span>
         </div>
       </header>
@@ -158,6 +158,13 @@
 
         <h2 class="section-title">Settings</h2>
         <div class="card settings">
+          <div class="setting stacked">
+            <div>
+              <div>Colour</div>
+              <div class="muted small">The app's accent colour</div>
+            </div>
+            <div class="swatches" id="swatches" role="group" aria-label="Accent colour"></div>
+          </div>
           <div class="setting">
             <div>
               <div>Weight unit</div>
@@ -344,9 +351,10 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.003" defer></script>
-    <script src="exercises.js?v=0.00.003" defer></script>
-    <script src="workouts.js?v=0.00.003" defer></script>
-    <script src="session.js?v=0.00.003" defer></script>
+    <script src="app.js?v=0.00.004" defer></script>
+    <script src="icons.js?v=0.00.004" defer></script>
+    <script src="exercises.js?v=0.00.004" defer></script>
+    <script src="workouts.js?v=0.00.004" defer></script>
+    <script src="session.js?v=0.00.004" defer></script>
   </body>
 </html>
