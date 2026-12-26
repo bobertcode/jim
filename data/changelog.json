@@ -1,5 +1,12 @@
 [
   {
+    "version": "v0.00.021",
+    "date": "2026-12-26",
+    "changes": [
+      "Each comparison has its own rounded outline, so they stand out from the numbers around them"
+    ]
+  },
+  {
     "version": "v0.00.020",
     "date": "2026-12-26",
     "changes": [

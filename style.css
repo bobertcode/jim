@@ -202,6 +202,7 @@ input:focus {
   --surface: #181b23; /* cards and sheets */
   --raised: #252934; /* fields and buttons on a card */
   --line: #323743; /* hairlines */
+  --pill-line: #5b6274; /* outline of the comparisons */
   --text: #f4f5f7;
   --muted: #a7adbb; /* second line of text: 7:1 on a card */
   --faint: #7f8696; /* arrows and handles, never text */
@@ -1156,21 +1157,28 @@ input.invalid {
 /* Exercise done: what you lifted, and what's as heavy */
 .lifted {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--green) 14%, var(--raised));
 }
 
 .lifted:empty {
   display: none;
 }
 
-.lifted-row {
+/* Every comparison is its own outlined pill */
+.lifted-row,
+.summary-like {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 9px 20px 9px 16px;
+  border: 1.5px solid var(--pill-line);
+  border-radius: 32px;
+}
+
+.lifted-row {
+  --pill-line: color-mix(in srgb, var(--green) 55%, var(--surface));
+  background: color-mix(in srgb, var(--green) 10%, var(--surface)); /* the animal behind stays out of the text */
 }
 
 .lifted-emoji {
@@ -1188,29 +1196,27 @@ input.invalid {
 /* The whole workout: across the totals, under them */
 .summary-like {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
 }
 
 .summary-like + .summary-like {
-  padding-top: 0;
-  border-top: 0;
+  margin-top: -6px; /* closer together than the totals */
 }
 
-/* History and the summary's exercises: one small line */
+/* History, posts and the summary's exercises: small pills */
 .like-line {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
-  margin-top: 2px;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 .like {
   display: inline-flex;
+  align-items: center;
   gap: 6px;
+  padding: 4px 12px 4px 9px;
+  border: 1.5px solid var(--pill-line);
+  border-radius: 16px;
 }
 
 .add-exercise {
