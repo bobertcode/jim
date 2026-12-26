@@ -7,193 +7,322 @@
 // Weights are saved in kg and distances in km; you see them in your units
 // (app.js: Settings).
 
-// ---------- Icons ----------
-// One design language: 32 × 32, 2px round lines, a stick figure with a solid
-// round head, equipment drawn as simply as possible (side view: a barbell is
-// its round plate; front view: a bar with thick plates).
+// ---------- Icons: a cute animal for each exercise ----------
+// One design language: 32 × 32, 2px round lines, dot eyes, soft cheeks, front
+// facing where possible. Each animal fits its exercise (a crab curls its claws,
+// a frog squats, a turtle shrugs into its shell, ...).
+// Shapes with class "ko" are filled with the badge colour, so what's behind
+// them is hidden (CSS: .exercise-icon). "dot" = filled, "hole" = cut out,
+// "soft" = faint fill (cheeks).
 
-const head = (x, y) => `<circle cx="${x}" cy="${y}" r="2.4" fill="currentColor" stroke="none"/>`;
-const plate = (x, y, r = 3.2) =>
-  `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y}" r="0.9" fill="currentColor" stroke="none"/>`;
-const thick = (d) => `<path d="${d}" stroke-width="3.2"/>`;
-// Dumbbell lying across: bar and two short plates
-const dumbbell = (x, y) => `<path d="M${x - 2.5} ${y}h5"/>` + thick(`M${x - 2.5} ${y - 2}v4M${x + 2.5} ${y - 2}v4`);
-// Dumbbell held upright
-const dumbbellUp = (x, y) => `<path d="M${x} ${y - 2.5}v5"/>` + thick(`M${x - 2} ${y - 2.5}h4M${x - 2} ${y + 2.5}h4`);
+const dot = (x, y, r = 1.4) => `<circle class="dot" cx="${x}" cy="${y}" r="${r}"/>`;
+const eyes = (x1, x2, y, r = 1.4) => dot(x1, y, r) + dot(x2, y, r);
+const cheeks = (x1, x2, y) => `<circle class="soft" cx="${x1}" cy="${y}" r="1.7"/><circle class="soft" cx="${x2}" cy="${y}" r="1.7"/>`;
+const ko = (shape) => shape.replace(/^<(\w+)/, '<$1 class="ko"');
+const circle = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+const ellipse = (x, y, rx, ry, turn = 0) =>
+  `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${turn ? ` transform="rotate(${turn} ${x} ${y})"` : ""}/>`;
+const smile = (x, y, w = 4) => `<path d="M${x - w / 2} ${y}q${w / 2} ${w * 0.4} ${w} 0"/>`;
+
+// Hedgehog spikes: a zigzag around a circle
+function spikes(cx, cy, inner, outer, from, to, count) {
+  const points = [];
+  for (let i = 0; i <= count * 2; i++) {
+    const angle = ((from + ((to - from) * i) / (count * 2)) * Math.PI) / 180;
+    const r = i % 2 ? outer : inner;
+    points.push(`${(cx + r * Math.cos(angle)).toFixed(1)} ${(cy + r * Math.sin(angle)).toFixed(1)}`);
+  }
+  return `M${points.join("L")}`;
+}
 
 const EXERCISE_ICONS = {
-  // Lying on a bench, pressing the bar up
-  bench: `<path d="M5 23h22M8 23v5M24 23v5"/>${head(7, 19.6)}<path d="M10 20.5h9l4-5 2 7.5M13 20.5V11"/>${plate(13, 8)}`,
+  // Bench press: a strong bull
+  bench:
+    `<path d="M8.5 12C5.5 11 4 8 5 4.5M23.5 12c3-1 4.5-4 3.5-7.5M8 15l-4.5 1 3.5 2.5M24 15l4.5 1-3.5 2.5"/>` +
+    ko(circle(16, 15.5, 8.5)) + ko(ellipse(16, 22.5, 6.5, 4.5)) + eyes(12.5, 19.5, 14) + dot(13.5, 22.5, 1.1) + dot(18.5, 22.5, 1.1),
 
-  // Incline bench
-  incline: `<path d="M14 23h10M7 12l7 11M16 23v5M22 23v5"/>${head(7.5, 9)}<path d="M9.5 12l4.5 8h6l2 7M11 14l5-6"/>${plate(17.5, 6)}`,
+  // Incline press: a rhino, horn pointing up
+  incline:
+    ko(`<path d="M9.5 10.5L8 5l4.5 3.5z"/>`) + ko(`<path d="M22.5 10.5L24 5l-4.5 3.5z"/>`) +
+    ko(ellipse(16, 16.5, 9, 9)) + ko(ellipse(16, 22.5, 6.5, 4.5)) +
+    ko(`<path d="M14 18.5Q15.5 13 16.5 10.5q1.5 4.5 1.5 8z"/>`) + eyes(11, 21, 15) + dot(13.5, 23, 1.1) + dot(18.5, 23, 1.1),
 
-  // Standing, bar over the head
-  overhead: `${head(16, 9)}<path d="M16 12v8M16 20l-3.5 7M16 20l3.5 7M13 13l-2.5-3-1-5M19 13l2.5-3 1-5M13 13h6M5 5h22"/>${thick("M7 2.5v5M25 2.5v5")}`,
+  // Overhead press: an elephant raising its trunk
+  overhead:
+    ko(circle(6.5, 12.5, 5.5)) + ko(circle(25.5, 12.5, 5.5)) + ko(circle(16, 13, 8.5)) +
+    `<path d="M16 17.5v6c0 4 6.5 4.5 7.5-.5" stroke-width="3"/>` + eyes(12.5, 19.5, 12) + cheeks(10.5, 21.5, 16),
 
-  // Standing, dumbbells over the head
-  shoulder: `${head(16, 9)}<path d="M16 12v8M16 20l-3.5 7M16 20l3.5 7M13 13l-3-3v-4M19 13l3-3v-4M13 13h6"/>${dumbbell(10, 4.5)}${dumbbell(22, 4.5)}`,
+  // Shoulder press: a giraffe reaching up
+  shoulder:
+    `<path d="M12.5 9V4.5M19.5 9V4.5"/>` + dot(12.5, 3.5, 1.7) + dot(19.5, 3.5, 1.7) +
+    ko(`<path d="M9.5 11.5L4 10l4.5 4z"/>`) + ko(`<path d="M22.5 11.5L28 10l-4.5 4z"/>`) +
+    ko(ellipse(16, 15.5, 7.5, 8.5)) + ko(ellipse(16, 22.5, 6, 5)) + eyes(12.5, 19.5, 14) +
+    dot(14, 22.5, 1) + dot(18, 22.5, 1) + `<circle class="soft" cx="16" cy="10.5" r="1.6"/>`,
 
-  // Butterfly / fly: arms out, forearms up against the pads
-  fly: `${head(16, 7.5)}<path d="M16 10.5v9M11 19.5h10M13 19.5v8M19 19.5v8M16 12.5H9V6M16 12.5h7V6"/>${thick("M6.5 5v8M25.5 5v8")}`,
+  // Butterfly / fly: a butterfly spreading its wings
+  fly:
+    ko(`<path d="M15 14C11 5 3.5 5.5 4.5 12.5 5 16 10 17 15 16z"/>`) + ko(`<path d="M17 14c4-9 11.5-8.5 10.5-1.5-.5 3.5-5.5 4.5-10.5 3.5z"/>`) +
+    ko(`<path d="M15 17.5c-5 .5-8.5 5-6 7.5 2.5 2 6-1.5 6-5z"/>`) + ko(`<path d="M17 17.5c5 .5 8.5 5 6 7.5-2.5 2-6-1.5-6-5z"/>`) +
+    `<path d="M16 12v13" stroke-width="3"/><path d="M15 9.5l-2.5-4M17 9.5l2.5-4"/>` + dot(12.3, 5.2, 1.2) + dot(19.7, 5.2, 1.2) + dot(16, 10, 2.3),
 
-  // Push-up
-  pushup: `<path d="M3 28h26M21 13.5L4 25.5M21 13.5l1.5 7-1.5 7M19 27.5h4"/>${head(24.5, 11)}`,
+  // Push-ups: a seal (flippers push it up)
+  pushup:
+    ko(circle(16, 15, 9.5)) + `<path d="M11 19.5H5.5M11 21.5l-5 1.5M21 19.5h5.5M21 21.5l5 1.5"/>` +
+    ko(circle(14, 20, 2.8)) + ko(circle(18, 20, 2.8)) + dot(16, 17.5, 1.6) + eyes(12, 20, 13.5),
 
-  // Dips between two bars
-  dips: `<path d="M4 15h6M22 15h6M7 15v13M25 15v13"/>${head(16, 7)}<path d="M16 10v9M13 11.5h6M13 11.5l-3.5 3.5M19 11.5l3.5 3.5M16 19l-2.5 6.5M16 19l2.5 6.5"/>`,
+  // Dips: a penguin, wings at its sides
+  dips:
+    `<path d="M8 14c-3.5 3.5-3.5 8-1 10M24 14c3.5 3.5 3.5 8 1 10M12 28.5h3M17 28.5h3"/>` +
+    ko(ellipse(16, 16.5, 8.5, 11)) + `<ellipse class="soft" cx="16" cy="20" rx="5.2" ry="6.5"/>` + eyes(13, 19, 11.5) +
+    `<path class="dot" d="M14.5 13.5L16 16l1.5-2.5z"/>` + cheeks(11.5, 20.5, 15),
 
-  // Pull-up: hanging from the bar
-  pullup: `<path d="M4 4h24M10 4l3 8M22 4l-3 8M13 12h6M16 12v9M16 21l-2.5 6.5M16 21l2.5 6.5"/>${head(16, 9)}`,
+  // Pull-ups: a monkey (hangs from anything)
+  pullup:
+    ko(circle(5.5, 16, 3.5)) + ko(circle(26.5, 16, 3.5)) + ko(circle(16, 15.5, 10)) +
+    ko(`<path d="M16 12.5c-2-3-7-2.5-7 1.5 0 2 1 3 1 4-1 4 2 7.5 6 7.5s7-3.5 6-7.5c0-1 1-2 1-4 0-4-5-4.5-7-1.5z"/>`) +
+    eyes(12.5, 19.5, 15) + dot(15, 19.5, 0.8) + dot(17, 19.5, 0.8) + smile(16, 22, 5),
 
-  // Lat pulldown: seated, bar pulled down from the cable
-  pulldown: `<path d="M16 1.5V6M7 6h18M9 6l4 7M23 6l-4 7M13 13h6M16 13v8M10 21h12M12.5 21v7M19.5 21v7"/>${head(16, 10)}`,
+  // Lat pulldown: a koala (pulls branches down)
+  pulldown:
+    ko(circle(7, 10, 5)) + ko(circle(25, 10, 5)) + `<circle class="soft" cx="7" cy="10" r="2.4"/><circle class="soft" cx="25" cy="10" r="2.4"/>` +
+    ko(circle(16, 17.5, 9.5)) + `<ellipse class="dot" cx="16" cy="19.5" rx="2.7" ry="3.6"/>` + eyes(11.5, 20.5, 16) + cheeks(10, 22, 20.5),
 
-  // Bent-over row
-  row: `<path d="M20 14l-1.5 6.5 2.5 7M20 14L9 11.5M10.5 12.5l4 3.5-2.5 4"/>${head(6.6, 11)}${plate(12.5, 22.5)}`,
+  // Rows: an otter (paddles)
+  row:
+    ko(circle(8.5, 9.5, 2.6)) + ko(circle(23.5, 9.5, 2.6)) + ko(ellipse(16, 16.5, 10, 9)) + ko(ellipse(16, 21, 5.5, 3.8)) +
+    `<ellipse class="dot" cx="16" cy="19.4" rx="2" ry="1.4"/><path d="M16 20.5v2M10 20.5H5M22 20.5h5M10 22.5l-4.5 1M22 22.5l4.5 1"/>` + eyes(11.5, 20.5, 15),
 
-  // Seated cable row
-  cablerow: `<path d="M7 24h8M11 23V13M11 23h14M26 18v8M11 15l-3 3.5 6-1M14 17.5h12"/>${head(11, 10)}<circle cx="27.5" cy="17.5" r="1.5"/>`,
+  // Cable row: a raccoon
+  cablerow:
+    ko(`<path d="M8 11.5L7 3.5l6 4.5z"/>`) + ko(`<path d="M24 11.5l1-8-6 4.5z"/>`) + ko(ellipse(16, 17, 11, 9.5)) +
+    `<path class="dot" d="M5.5 15.5C9 11.5 13 13 16 15.5 19 13 23 11.5 26.5 15.5 24 19.5 19 20 16 17.5 13 20 8 19.5 5.5 15.5z"/>` +
+    `<circle class="hole" cx="11.5" cy="15.8" r="1.4"/><circle class="hole" cx="20.5" cy="15.8" r="1.4"/>` + dot(16, 21, 1.5) + smile(16, 23, 3),
 
-  // Deadlift: bar on the floor
-  deadlift: `<path d="M3 28h26M21 13l-4 7 2 7.5M21 13L13 9.5M14 10.5l-1 12"/>${head(10.6, 8.4)}${plate(13, 24.5, 3.5)}`,
+  // Deadlift: an ant (lifts 50 times its weight)
+  deadlift:
+    `<path d="M12.5 11C11 7 8.5 5.5 6 5.5M19.5 11c1.5-4 4-5.5 6.5-5.5"/>` + dot(6, 5.5, 1.7) + dot(26, 5.5, 1.7) +
+    ko(circle(16, 18, 8.5)) + eyes(12.5, 19.5, 17) + smile(16, 21.5, 4) + cheeks(10.5, 21.5, 20.5),
 
-  // Squat: bar on the back, knees bent
-  squat: `<path d="M12 11l8 7M20 18l-8 1.5 2 7.5M5 28h22"/>${head(9, 8)}${plate(16.5, 9, 3)}`,
+  // Squats: a frog
+  squat:
+    ko(ellipse(16, 19, 12.5, 8.5)) + ko(circle(9.5, 10.5, 4.5)) + ko(circle(22.5, 10.5, 4.5)) + eyes(9.5, 22.5, 10.5, 1.7) +
+    `<path d="M9 20q7 6 14 0"/>` + cheeks(7.5, 24.5, 19),
 
-  // Wall sit
-  wallsit: `<path d="M6 3v25M9.5 10.5V19H18v9M3 28h26"/>${head(9.5, 7)}`,
+  // Wall sit: an owl (sits still for ages)
+  wallsit:
+    ko(`<path d="M6 6.5l4.5 4Q16 8.5 21.5 10.5l4.5-4-.5 7.5Q27 25 16 27.5 5 25 6.5 14z"/>`) +
+    ko(circle(11.5, 15.5, 3.8)) + ko(circle(20.5, 15.5, 3.8)) + eyes(11.5, 20.5, 15.5, 1.6) +
+    `<path class="dot" d="M14.5 19.5L16 22.5l1.5-3z"/>`,
 
-  // Leg press: lying back, pushing the platform
-  legpress: `<path d="M5 10l4 13h6M9 12l3 10 6-6 5 2"/>${thick("M23 10l4 11")}${head(8, 8.5)}`,
+  // Leg press: a hippo (big strong legs)
+  legpress:
+    ko(circle(9.5, 8, 2.2)) + ko(circle(22.5, 8, 2.2)) + ko(ellipse(16, 13, 8.5, 6.5)) + ko(ellipse(16, 21.5, 11, 6.5)) +
+    `<ellipse class="dot" cx="12" cy="19.5" rx="1.2" ry="1.7"/><ellipse class="dot" cx="20" cy="19.5" rx="1.2" ry="1.7"/>` +
+    eyes(12.5, 19.5, 12) + smile(16, 24, 6),
 
-  // Lunge
-  lunge: `<path d="M15 8.5V17M15 17h7v10M15 17l-5 9.5H4M3 28h26M15 10.5l-1 6.5"/>${head(15, 5.5)}`,
+  // Lunges: a fox (pounces forward)
+  lunge:
+    ko(`<path d="M6 13L7 3.5l6.5 5z"/>`) + ko(`<path d="M26 13l-1-9.5-6.5 5z"/>`) +
+    ko(`<path d="M4 12q12-8 24 0-2 10-12 16Q6 22 4 12z"/>`) + `<path d="M9 17q7-2 14 0-3 7-7 10-4-3-7-10z" class="soft"/>` +
+    eyes(11, 21, 14.5) + dot(16, 25, 1.5),
 
-  // Leg extension: seated, lower leg kicked forward
-  legext: `<path d="M8 19h13M9 19v8M19 19v8M8 19V8M10 8.5V17.5H20l7.5-5"/>${head(10, 5.5)}<circle cx="27.5" cy="12.5" r="1.8"/>`,
+  // Leg extension: a horse (kicks)
+  legext:
+    ko(`<path d="M10.5 10L9 3l5 4z"/>`) + ko(`<path d="M21.5 10L23 3l-5 4z"/>`) +
+    ko(`<path d="M9.5 10q6.5-5 13 0l.5 10q.5 8-7 8t-7-8z"/>`) + `<path class="soft" d="M13 7q3-4 6 0-3 4-6 0z"/>` +
+    ko(ellipse(16, 22.5, 6, 4.5)) + eyes(12, 20, 13.5) + dot(13.5, 22.5, 1.1) + dot(18.5, 22.5, 1.1),
 
-  // Leg curl: lying face down, heel to the glutes
-  legcurl: `<path d="M4 21h20M6 21v6M22 21v6M8 18h15l3-8"/>${head(5, 16)}<circle cx="26.5" cy="8.5" r="1.8"/>`,
+  // Leg curl: a cat (curls up)
+  legcurl:
+    ko(`<path d="M7 13l.5-9 6 4.5z"/>`) + ko(`<path d="M25 13l-.5-9-6 4.5z"/>`) + ko(circle(16, 17.5, 10)) +
+    eyes(12, 20, 16) + `<path class="dot" d="M15 19h2l-1 1.3z"/><path d="M14 21.5q1 1 2 0 1 1 2 0M9 19.5H4M9 21.5l-4.5 1.5M23 19.5h5M23 21.5l4.5 1.5"/>`,
 
-  // Hip thrust: shoulders on a bench, hips up
-  hipthrust: `<path d="M3 19h7M5 19v9M3 28h26M9 16.5l9-2.5 6 3v11"/>${head(5.5, 15)}${plate(18, 10, 2.8)}`,
+  // Hip thrust: a pig (all about the bum)
+  hipthrust:
+    ko(`<path d="M8 11.5L5.5 4.5l7 3.5z"/>`) + ko(`<path d="M24 11.5l2.5-7-7 3.5z"/>`) + ko(circle(16, 17, 10)) +
+    ko(ellipse(16, 20, 4.8, 3.3)) + dot(14.2, 20, 1) + dot(17.8, 20, 1) + eyes(11.5, 20.5, 14) + cheeks(9.5, 22.5, 19.5),
 
-  // Calf raise: on the toes, up
-  calf: `<path d="M12 24h9v4h-9z"/>${head(15, 4.5)}<path d="M15 7.5v9M15 16.5l1 7M15 9l-2 6.5M25 19v-9M22.5 12.5L25 10l2.5 2.5"/>`,
+  // Calf raise: a flamingo (on its toes, one leg)
+  calf:
+    ko(ellipse(19, 15, 7, 4.5)) + `<path d="M12.5 13.5C10 12 13 9 11 6.5M18.5 19.5V29.5M18.5 23l4 1.5-4 1.5M25.5 13.5l3-2"/>` +
+    ko(circle(10, 5, 2.8)) + `<path d="M12.5 4.5l2.5 1.5-1.5 3"/>` + dot(9.6, 4.5, 1.1),
 
-  // Biceps curl: dumbbell curled up
-  curl: `${head(13, 4.5)}<path d="M13 7.5V18M13 18l-2 9.5M13 18l2 9.5M14 9.5V16l6-4.5"/>${dumbbellUp(21, 10)}`,
+  // Biceps curl: a crab curling its claws
+  curl:
+    `<path d="M9 18L6 12.5M23 18l3-5.5M13 14.5V10M19 14.5V10M8.5 22l-4 2M8.5 25l-3.5 3M23.5 22l4 2M23.5 25l3.5 3"/>` +
+    ko(`<path d="M8.5 9.5a3 3 0 1 1-4-1.5L6 10.5z"/>`) + ko(`<path d="M23.5 9.5a3 3 0 1 0 4-1.5L26 10.5z"/>`) +
+    dot(13, 9, 1.8) + dot(19, 9, 1.8) + ko(ellipse(16, 21, 9, 6)) + smile(16, 21.5, 4) + cheeks(11, 21, 21),
 
-  // Triceps pushdown at the cable
-  triceps: `${head(11, 4.5)}<path d="M11 7.5V18M11 18l-2 9.5M11 18l2 9.5M12 9.5V15l6 5M22 3l-4 17M16.5 21h4"/><circle cx="22.5" cy="2.5" r="1.5"/>`,
+  // Triceps: a gorilla (all arms)
+  triceps:
+    ko(circle(6, 16.5, 2.6)) + ko(circle(26, 16.5, 2.6)) + ko(`<path d="M6 16q0-12 10-12t10 12q0 11-10 11T6 16z"/>`) +
+    `<path d="M9 13q3.5-3 7-.5 3.5-2.5 7 .5"/>` + ko(ellipse(16, 21, 6.5, 4.8)) + eyes(12.5, 19.5, 15.5) +
+    dot(14.5, 19.8, 1) + dot(17.5, 19.8, 1) + `<path d="M13.5 23h5"/>`,
 
-  // Lateral raise: arms out to the sides
-  lateral: `${head(16, 6.5)}<path d="M16 9.5V19M16 19l-3 8.5M16 19l3 8.5M16 11.5H6M16 11.5h10"/>${thick("M5 9v5M27 9v5")}`,
+  // Lateral raise: a chick spreading its wings
+  lateral:
+    `<path d="M8.5 16Q3 12.5 2 18q3.5 2 7 1M23.5 16q5.5-3.5 6.5 2-3.5 2-7 1M13 25v3.5M19 25v3.5M15 9.5q.5-3.5 3-3"/>` +
+    ko(circle(16, 17, 8)) + eyes(13, 19, 15.5) + `<path class="dot" d="M14.8 18l1.2-1 1.2 1-1.2 1.6z"/>` + cheeks(11.5, 20.5, 18.5),
 
-  // Shrugs: shoulders up
-  shrug: `${head(16, 9)}<path d="M10.5 13l5.5-1.5 5.5 1.5M16 11.5V20M16 20l-2.5 7.5M16 20l2.5 7.5M10.5 13v7M21.5 13v7M8 9V3M6 5l2-2 2 2M24 9V3M22 5l2-2 2 2"/>${thick("M8.5 21h4M19.5 21h4")}`,
+  // Shrugs: a turtle pulling in its head
+  shrug:
+    ko(`<path d="M3 22q0-14 13-14t13 14z"/>`) + `<path d="M12.5 13.5h7l2 4-2 4h-7l-2-4zM10.5 17.5H3.5M21.5 17.5h7M12.5 13.5l-2-4.5M19.5 13.5l2-4.5M6 22v4h3M26 22v4h-3"/>` +
+    ko(circle(16, 23, 4.2)) + eyes(14.4, 17.6, 22.5, 1.1),
 
-  // Plank on the forearms
-  plank: `<path d="M3 28h26M9 20.5L27 26.5M9 20.5v6h-4"/>${head(6.5, 18.5)}`,
+  // Plank: a crocodile (long and flat)
+  plank:
+    ko(circle(10, 12.5, 3.6)) + ko(circle(17.5, 12.5, 3.6)) + dot(10, 12, 1.4) + dot(17.5, 12, 1.4) +
+    ko(`<path d="M3.5 15H26q3.5 0 3.5 3.5T26 22H3.5z"/>`) + `<path d="M6 18.5h18M9 22l1.5 1.5L12 22l1.5 1.5L15 22"/>` + dot(26.5, 17, 0.9),
 
-  // Crunch: lying, knees up, upper body curled
-  crunch: `<path d="M3 28h26M15 26l5.5-7 5.5 7M15 26c-4 0-6-3-6-7"/>${head(9.5, 14.8)}`,
+  // Crunches: a hedgehog curled up
+  crunch:
+    ko(`<path d="${spikes(17, 16, 9, 12.5, 130, 430, 11)}z"/>`) + ko(circle(17, 16, 9)) + ko(circle(11, 21, 5)) +
+    dot(10, 20.2, 1.2) + dot(7, 22.5, 1.1) + `<circle class="soft" cx="12.5" cy="23" r="1.4"/>`,
 
-  // Hanging leg raise: legs up to an L
-  legraise: `<path d="M6 3h20M18 3l-2 9M16 12v8h11"/>${head(12.8, 10.5)}`,
+  // Hanging leg raise: a sloth (hangs from a branch)
+  legraise:
+    `<path d="M3 4.5h26M9.5 12L8 5M22.5 12L24 5"/>` + ko(circle(16, 18, 9.5)) +
+    `<ellipse class="dot" cx="11.5" cy="17" rx="3.2" ry="2.2" transform="rotate(-25 11.5 17)"/><ellipse class="dot" cx="20.5" cy="17" rx="3.2" ry="2.2" transform="rotate(25 20.5 17)"/>` +
+    `<circle class="hole" cx="11.7" cy="16.8" r="1"/><circle class="hole" cx="20.3" cy="16.8" r="1"/>` + dot(16, 20.5, 1.2) + smile(16, 23, 4),
 
-  // Back extension on the roman chair
-  backext: `<path d="M6 28h18M18 28l-2-9"/>${thick("M13 16l6 3.5")}${head(7, 9)}<path d="M9 11l18 12"/>`,
+  // Back extension: a snake rising up
+  backext:
+    ko(ellipse(16, 25.5, 11, 3.5)) + `<path d="M21 23.5c4-3 3-8-1-10.5" stroke-width="3.2"/>` + ko(ellipse(15, 10, 6, 4.8)) +
+    eyes(12.5, 17.5, 9.2) + `<path d="M15 14.8v2.5l-1.2 1.2M15 17.3l1.2 1.2"/>` + cheeks(10.8, 19.2, 11.8),
 
-  // Running
-  run: `${head(19, 5)}<path d="M18 8l-3.5 8M14.5 16L10 20l-4-1M14.5 16l5 4-1 7M17 10l3.5 3 3.5-2M17 10l-4.5 2-3-3M3 11h4M2 15h4"/>`,
+  // Running: a dog (always up for a run)
+  run:
+    ko(circle(16, 15.5, 9.5)) + ko(ellipse(7, 15.5, 3.5, 6.5, 18)) + ko(ellipse(25, 15.5, 3.5, 6.5, -18)) +
+    ko(ellipse(16, 21, 5.5, 4)) + `<ellipse class="dot" cx="16" cy="19.3" rx="2" ry="1.4"/>` +
+    ko(`<path d="M15.5 23.5v3.5a1.6 1.6 0 0 0 3.2 0v-3"/>`) + eyes(12, 20, 13.5),
 
-  // Bicycle
-  bike: `<circle cx="7.5" cy="21" r="5"/><circle cx="24.5" cy="21" r="5"/><path d="M7.5 21h8l5-9h-9zM15.5 21L11.5 12M20.5 12l4 9M20.5 12l-1-3h3M10 10h4"/>`,
+  // Cycling: a bear (the circus classic)
+  bike:
+    ko(circle(8, 8.5, 3.6)) + ko(circle(24, 8.5, 3.6)) + ko(circle(16, 17, 10)) + ko(ellipse(16, 21, 5.2, 4)) +
+    `<ellipse class="dot" cx="16" cy="19.5" rx="2" ry="1.4"/><path d="M16 21v1.5"/>` + smile(16, 23, 3.5) + eyes(11.5, 20.5, 14.5),
 
-  // Rowing machine
-  rower: `<path d="M3 26h26M27 18v8M11.5 24L8 14.5M11.5 24l6-6 7 3.5M9 16.5l6 1h12"/>${head(7, 11.5)}`,
+  // Rowing machine: a duck paddling
+  rower:
+    `<path d="M3 27q3-2 6 0t6 0 6 0 6 0 3 0"/>` + ko(`<path d="M6.5 18.5C6.5 24 11 25 16.5 25s11-2 11.5-10L23 18q-3-1.5-6 1"/>`) +
+    ko(circle(12, 12, 5)) + `<path class="dot" d="M7.2 12.2L3 12.5q.5 2.5 4.6 1.8z"/>` + dot(11.5, 10.8, 1.3) + `<circle class="soft" cx="14" cy="13.8" r="1.5"/>`,
 
-  // Swimming
-  swim: `<path d="M3 25c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 7 0 4.5 2 5 1M9 19h17M12 18c2-7 8-8 11-4"/>${head(7, 18.5)}`,
+  // Swimming: a whale
+  swim:
+    ko(`<path d="M3 18.5c0-7.5 9-9.5 15-6.5 3 1.5 5 4 8 3l3-4-.5 6.5L30 22l-4.5-3C22 24 13 26 8 24c-3-1-5-3-5-5.5z"/>`) +
+    dot(10, 16.5) + smile(9, 20, 5) + `<path d="M10 8q-1-3-3-4M11 8V3.5M12 8q1-3 3-4M3 29q3-2 6 0t6 0 6 0 6 0"/>`,
 
-  // Stair climber
-  stairs: `<path d="M3 28h6v-6h6v-6h6v-6h8M13.5 8.5V14.5M13.5 14.5l4 1.5M13.5 14.5l-2 7.5M13.5 10l-3 3"/>${head(13.5, 5.5)}`,
+  // Stair climber: a goat (climbs mountains)
+  stairs:
+    `<path d="M11 9C10 4 6 3.5 5 6.5M21 9c1-5 5-5.5 6-2.5"/>` + ko(`<path d="M9 13l-5.5 1L8.5 16z"/>`) + ko(`<path d="M23 13l5.5 1-5 2z"/>`) +
+    ko(`<path d="M14 24.5l2 5 2-5z"/>`) + ko(`<path d="M9.5 10q6.5-4 13 0l-1 11q-5.5 6-11 0z"/>`) + eyes(12.5, 19.5, 14) + dot(14.5, 21, 0.9) + dot(17.5, 21, 0.9),
 
-  // Jump rope
-  rope: `${head(16, 7)}<path d="M16 10v9M16 19l-2 8M16 19l2 8M16 12l-5 4M16 12l5 4M11 16C3 3 29 3 21 16"/>`,
+  // Jump rope: a bunny (hop hop)
+  rope:
+    ko(ellipse(12, 8, 2.8, 7, -8)) + ko(ellipse(20, 8, 2.8, 7, 8)) + ko(circle(16, 19.5, 8.5)) + eyes(12.8, 19.2, 18) +
+    `<path class="dot" d="M15 21h2l-1 1.2z"/><path d="M16 22.2v1M14.5 24q1.5 1 1.5-.6 0 1.6 1.5.6"/>` + cheeks(11, 21, 21.5),
 
-  // Anything else: a dumbbell
-  generic: `<path d="M10 16h12"/>${thick("M8 11v10M24 11v10M5 13.5v5M27 13.5v5")}`,
+  // Anything else: a panda
+  generic:
+    dot(8.5, 9, 3.6) + dot(23.5, 9, 3.6) + ko(circle(16, 17, 10)) +
+    `<ellipse class="dot" cx="11.5" cy="16" rx="3" ry="3.8" transform="rotate(25 11.5 16)"/><ellipse class="dot" cx="20.5" cy="16" rx="3" ry="3.8" transform="rotate(-25 20.5 16)"/>` +
+    `<circle class="hole" cx="11.8" cy="15.4" r="1.1"/><circle class="hole" cx="20.2" cy="15.4" r="1.1"/><ellipse class="dot" cx="16" cy="20.5" rx="1.8" ry="1.2"/>` +
+    smile(16, 22.5, 3),
 };
 
-// ---------- The list to pick from ----------
-// [name, icon, kind]
+// ---------- The list to pick from, by muscle group ----------
 
+const MUSCLE_GROUPS = [
+  { id: "chest", name: "Chest", icon: "bench" },
+  { id: "back", name: "Back", icon: "pullup" },
+  { id: "shoulders", name: "Shoulders", icon: "overhead" },
+  { id: "arms", name: "Arms", icon: "curl" },
+  { id: "legs", name: "Legs & glutes", icon: "squat" },
+  { id: "core", name: "Core", icon: "crunch" },
+  { id: "cardio", name: "Cardio", icon: "run" },
+];
+
+// [name, icon, muscle group, kind (strength if not given)]
 const EXERCISE_LIST = [
-  ["Arnold press", "shoulder"],
-  ["Back extension", "backext"],
-  ["Barbell row", "row"],
-  ["Bench press", "bench"],
-  ["Biceps curl", "curl"],
-  ["Bulgarian split squat", "lunge"],
-  ["Butterfly", "fly"],
-  ["Cable crossover", "fly"],
-  ["Cable row", "cablerow"],
-  ["Calf raise", "calf"],
-  ["Chest press", "bench"],
-  ["Chin-ups", "pullup"],
-  ["Crunches", "crunch"],
-  ["Cycling", "bike", "cardio"],
-  ["Dead hang", "pullup", "time"],
-  ["Deadlift", "deadlift"],
-  ["Dips", "dips"],
-  ["Dumbbell fly", "fly"],
-  ["Dumbbell press", "bench"],
-  ["Dumbbell row", "row"],
-  ["Elliptical", "run", "cardio"],
-  ["Face pull", "cablerow"],
-  ["Front raise", "lateral"],
-  ["Front squat", "squat"],
-  ["Goblet squat", "squat"],
-  ["Hammer curl", "curl"],
-  ["Hanging leg raise", "legraise"],
-  ["Hip thrust", "hipthrust"],
-  ["Incline bench press", "incline"],
-  ["Incline dumbbell press", "incline"],
-  ["Jump rope", "rope", "time"],
-  ["Lat pulldown", "pulldown"],
-  ["Lateral raise", "lateral"],
-  ["Leg curl", "legcurl"],
-  ["Leg extension", "legext"],
-  ["Leg press", "legpress"],
-  ["Lunges", "lunge"],
-  ["Overhead press", "overhead"],
-  ["Overhead triceps extension", "triceps"],
-  ["Plank", "plank", "time"],
-  ["Preacher curl", "curl"],
-  ["Pull-ups", "pullup"],
-  ["Push-ups", "pushup"],
-  ["Rear delt fly", "fly"],
-  ["Romanian deadlift", "deadlift"],
-  ["Rowing machine", "rower", "cardio"],
-  ["Rows", "row"],
-  ["Running", "run", "cardio"],
-  ["Russian twist", "crunch"],
-  ["Shoulder press", "shoulder"],
-  ["Shrugs", "shrug"],
-  ["Skull crushers", "triceps"],
-  ["Squat", "squat"],
-  ["Stair climber", "stairs", "cardio"],
-  ["Stationary bike", "bike", "cardio"],
-  ["Swimming", "swim", "cardio"],
-  ["T-bar row", "row"],
-  ["Treadmill", "run", "cardio"],
-  ["Triceps pushdown", "triceps"],
-  ["Walking", "run", "cardio"],
-  ["Wall sit", "wallsit", "time"],
-].map(([name, icon, kind = "strength"]) => ({ name, icon, kind }));
+  // Chest
+  ["Bench press", "bench", "chest"],
+  ["Incline bench press", "incline", "chest"],
+  ["Incline dumbbell press", "incline", "chest"],
+  ["Dumbbell press", "bench", "chest"],
+  ["Chest press", "bench", "chest"],
+  ["Butterfly", "fly", "chest"],
+  ["Dumbbell fly", "fly", "chest"],
+  ["Cable crossover", "fly", "chest"],
+  ["Push-ups", "pushup", "chest"],
+  ["Dips", "dips", "chest"],
+
+  // Back
+  ["Pull-ups", "pullup", "back"],
+  ["Chin-ups", "pullup", "back"],
+  ["Lat pulldown", "pulldown", "back"],
+  ["Rows", "row", "back"],
+  ["Barbell row", "row", "back"],
+  ["Dumbbell row", "row", "back"],
+  ["T-bar row", "row", "back"],
+  ["Cable row", "cablerow", "back"],
+  ["Deadlift", "deadlift", "back"],
+  ["Back extension", "backext", "back"],
+  ["Dead hang", "legraise", "back", "time"],
+
+  // Shoulders
+  ["Overhead press", "overhead", "shoulders"],
+  ["Shoulder press", "shoulder", "shoulders"],
+  ["Arnold press", "shoulder", "shoulders"],
+  ["Lateral raise", "lateral", "shoulders"],
+  ["Front raise", "lateral", "shoulders"],
+  ["Rear delt fly", "fly", "shoulders"],
+  ["Face pull", "cablerow", "shoulders"],
+  ["Shrugs", "shrug", "shoulders"],
+
+  // Arms
+  ["Biceps curl", "curl", "arms"],
+  ["Hammer curl", "curl", "arms"],
+  ["Preacher curl", "curl", "arms"],
+  ["Cable curl", "curl", "arms"],
+  ["Triceps pushdown", "triceps", "arms"],
+  ["Skull crushers", "triceps", "arms"],
+  ["Overhead triceps extension", "triceps", "arms"],
+  ["Triceps kickback", "triceps", "arms"],
+
+  // Legs & glutes
+  ["Squat", "squat", "legs"],
+  ["Front squat", "squat", "legs"],
+  ["Goblet squat", "squat", "legs"],
+  ["Leg press", "legpress", "legs"],
+  ["Lunges", "lunge", "legs"],
+  ["Bulgarian split squat", "lunge", "legs"],
+  ["Leg extension", "legext", "legs"],
+  ["Leg curl", "legcurl", "legs"],
+  ["Romanian deadlift", "deadlift", "legs"],
+  ["Hip thrust", "hipthrust", "legs"],
+  ["Glute bridge", "hipthrust", "legs"],
+  ["Calf raise", "calf", "legs"],
+  ["Wall sit", "wallsit", "legs", "time"],
+
+  // Core
+  ["Plank", "plank", "core", "time"],
+  ["Side plank", "plank", "core", "time"],
+  ["Crunches", "crunch", "core"],
+  ["Russian twist", "crunch", "core"],
+  ["Hanging leg raise", "legraise", "core"],
+  ["Ab wheel", "crunch", "core"],
+
+  // Cardio
+  ["Running", "run", "cardio", "cardio"],
+  ["Treadmill", "run", "cardio", "cardio"],
+  ["Walking", "run", "cardio", "cardio"],
+  ["Cycling", "bike", "cardio", "cardio"],
+  ["Stationary bike", "bike", "cardio", "cardio"],
+  ["Rowing machine", "rower", "cardio", "cardio"],
+  ["Elliptical", "run", "cardio", "cardio"],
+  ["Swimming", "swim", "cardio", "cardio"],
+  ["Stair climber", "stairs", "cardio", "cardio"],
+  ["Jump rope", "rope", "cardio", "time"],
+].map(([name, icon, group, kind = "strength"]) => ({ name, icon, group, kind }));
 
 const EXERCISE_BY_NAME = new Map(EXERCISE_LIST.map((exercise) => [exercise.name.toLowerCase(), exercise]));
 
@@ -539,17 +668,18 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
 }
 
 // ---------- Exercise picker (shared) ----------
+// Cards for the muscle groups; a group shows its exercises. The search at the
+// bottom looks through all of them (and offers your own name if it's new).
 
 let onExercisePicked = null;
+let pickerGroup = null; // the open muscle group's id, or null = the cards
 
 function openExercisePicker(onPick) {
   onExercisePicked = onPick;
+  pickerGroup = null;
   $("exerciseSearch").value = "";
   renderPicker();
   $("exerciseDialog").showModal();
-  $("exercisePicker").scrollTop = 0;
-  // Phones: no keyboard popping up over the list unless you tap the search
-  if (matchMedia("(pointer: fine)").matches) $("exerciseSearch").focus();
 }
 
 $("exerciseSearch").addEventListener("input", renderPicker);
@@ -558,28 +688,77 @@ $("exerciseSearch").addEventListener("input", renderPicker);
 $("exerciseSearch").addEventListener("keydown", (event) => {
   if (event.key !== "Enter") return;
   event.preventDefault();
-  $("exercisePicker").querySelector("button")?.click();
+  $("exercisePicker").querySelector(".picker-option")?.click();
 });
+
+$("pickerBack").addEventListener("click", () => {
+  pickerGroup = null;
+  renderPicker();
+});
+
+const kindLabel = { strength: "", cardio: "Distance & time", time: "Hold" };
+
+function pickerOption(name, isNew = false) {
+  return el(
+    "button",
+    { type: "button", className: "picker-option" + (isNew ? " picker-new" : ""), onclick: () => pickExercise(name) },
+    exerciseBadge(name, true),
+    el("span", { className: "picker-name", textContent: isNew ? `Add “${name}”` : name }),
+    el("span", { className: "muted small", textContent: kindLabel[exerciseInfo(name).kind] }),
+  );
+}
 
 function renderPicker() {
   const query = $("exerciseSearch").value.trim();
   const lower = query.toLowerCase();
-  const matches = EXERCISE_LIST.filter((exercise) => exercise.name.toLowerCase().includes(lower));
-  const exact = EXERCISE_BY_NAME.has(lower);
+  const group = MUSCLE_GROUPS.find((item) => item.id === pickerGroup);
+  const searching = Boolean(query);
 
-  const kindLabel = { strength: "", cardio: "Distance & time", time: "Time" };
-  const option = (name, isNew = false) =>
-    el(
-      "button",
-      { type: "button", className: "picker-option" + (isNew ? " picker-new" : ""), onclick: () => pickExercise(name) },
-      exerciseBadge(name, true),
-      el("span", { className: "picker-name", textContent: isNew ? `Add “${name}”` : name }),
-      el("span", { className: "muted small", textContent: kindLabel[exerciseInfo(name).kind] }),
+  $("pickerTitle").textContent = searching ? "Search" : group ? group.name : "Add exercise";
+  $("pickerBack").hidden = searching || !group;
+
+  const list = $("exercisePicker");
+  list.scrollTop = 0;
+
+  if (searching) {
+    const matches = EXERCISE_LIST.filter((exercise) => exercise.name.toLowerCase().includes(lower));
+    const exact = EXERCISE_BY_NAME.has(lower);
+    list.className = "picker";
+    list.replaceChildren(
+      ...(exact ? [] : [pickerOption(query.slice(0, 60), true)]),
+      ...matches.map((exercise) => pickerOption(exercise.name)),
     );
+    return;
+  }
 
-  $("exercisePicker").replaceChildren(
-    ...(query && !exact ? [option(query.slice(0, 60), true)] : []),
-    ...matches.map((exercise) => option(exercise.name)),
+  if (group) {
+    list.className = "picker";
+    list.replaceChildren(
+      ...EXERCISE_LIST.filter((exercise) => exercise.group === group.id).map((exercise) => pickerOption(exercise.name)),
+    );
+    return;
+  }
+
+  // The muscle group cards
+  list.className = "picker group-grid";
+  list.replaceChildren(
+    ...MUSCLE_GROUPS.map((item) => {
+      const count = EXERCISE_LIST.filter((exercise) => exercise.group === item.id).length;
+      return el(
+        "button",
+        {
+          type: "button",
+          className: "group-card",
+          onclick: () => {
+            pickerGroup = item.id;
+            renderPicker();
+          },
+        },
+        el("span", { className: "exercise-badge large" }, exerciseIcon(item.icon)),
+        el("strong", { textContent: item.name }),
+        el("span", { className: "muted small", textContent: `${count} exercises` }),
+      );
+    }),
   );
 }
 

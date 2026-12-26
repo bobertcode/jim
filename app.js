@@ -361,6 +361,56 @@ async function checkConnection() {
   label.textContent = error ? `Supabase: ${error.message}` : `Connected to Supabase · ${ms} ms`;
 }
 
+// ---------- Version history (Profile → Version history) ----------
+// data/changelog.json: [{ version, date, changes: [...] }], newest first.
+// Each release adds its version (scripts/release.ps1 does it too).
+
+let changelogRequest = null;
+
+function versionEntry(entry, latest) {
+  const date = entry.date
+    ? new Date(`${entry.date}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+    : "";
+  const head = document.createElement("div");
+  head.className = "version-head";
+  head.append(
+    Object.assign(document.createElement("span"), { className: "version-name", textContent: entry.version === "unreleased" ? "Coming next" : entry.version }),
+  );
+  if (latest) head.append(Object.assign(document.createElement("span"), { className: "version-latest", textContent: "Latest" }));
+  head.append(Object.assign(document.createElement("span"), { className: "muted version-date", textContent: date }));
+
+  const changes = document.createElement("ul");
+  changes.className = "version-changes";
+  (entry.changes?.length ? entry.changes : ["Small fixes"]).forEach((text) => {
+    changes.append(Object.assign(document.createElement("li"), { textContent: text }));
+  });
+
+  const item = document.createElement("div");
+  item.className = "version-entry";
+  item.append(head, changes);
+  return item;
+}
+
+function renderVersionHistory() {
+  changelogRequest ||= fetch("./data/changelog.json", { cache: "no-cache" })
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+    .then((entries) => {
+      const firstReleased = entries.findIndex((entry) => entry.version !== "unreleased");
+      $("versionList").replaceChildren(...entries.map((entry, index) => versionEntry(entry, index === firstReleased)));
+    })
+    .catch((error) => {
+      console.error("Could not load the version history:", error);
+      $("versionList").textContent = "Could not load the version history.";
+      changelogRequest = null; // try again next time
+    });
+}
+
+$("openVersions").addEventListener("click", () => {
+  renderVersionHistory();
+  $("versionDialog").showModal();
+  $("versionDialog").scrollTop = 0;
+});
+
 // ---------- Toast ----------
 
 let toastTimer;

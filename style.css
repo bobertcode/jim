@@ -811,8 +811,8 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .exercise-name {
@@ -889,17 +889,92 @@ input.invalid {
   text-align: center;
 }
 
-/* Exercise picker */
-#exerciseSearch {
-  margin-bottom: 10px;
-  font-size: 16px;
+/* Exercise picker: a fixed height, the list scrolls, the search stays at the bottom */
+dialog.picker-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(680px, 85dvh);
+  padding-bottom: 0;
+}
+
+.picker-sheet .sheet-head h2 {
+  flex: 1;
 }
 
 .picker {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  max-height: 55dvh;
+  min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+}
+
+.group-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px 10px;
+  border: 1px solid #374151;
+  border-radius: 18px;
+  background: #111827;
+  color: inherit;
+  font-size: 16px;
+}
+
+.group-card .exercise-badge {
+  margin-bottom: 6px;
+}
+
+/* An odd last card takes the whole row */
+.group-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.group-card:active {
+  background: #1a2433;
+}
+
+.picker-search {
+  position: relative;
+  flex: none;
+  margin: 0 -18px;
+  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid #374151;
+  background: #1f2937;
+}
+
+.search-field {
+  position: relative;
+  display: block;
+}
+
+.search-field svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: #9ca3af;
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+#exerciseSearch {
+  padding-left: 40px;
+  border-radius: 999px;
+  font-size: 16px; /* no zoom on iPhones */
 }
 
 .picker-option {
@@ -1005,26 +1080,35 @@ input.invalid {
 
 /* ---------- Exercise icons ---------- */
 
+/* The tile behind an animal; --icon-bg fills the animal's "ko" shapes so
+   overlapping lines stay hidden (exercises.js) */
 .exercise-badge {
+  --icon-bg: #26361a;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
   flex: none;
-  border-radius: 12px;
-  background: #26361a;
+  border-radius: 16px;
+  background: var(--icon-bg);
   color: var(--accent-text);
 }
 
 .exercise-badge.small {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.exercise-badge.large {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
 }
 
 .exercise-icon {
-  width: 30px;
-  height: 30px;
+  width: 48px;
+  height: 48px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -1033,8 +1117,33 @@ input.invalid {
 }
 
 .exercise-badge.small .exercise-icon {
-  width: 23px;
-  height: 23px;
+  width: 36px;
+  height: 36px;
+}
+
+.exercise-badge.large .exercise-icon {
+  width: 54px;
+  height: 54px;
+}
+
+.exercise-icon .ko {
+  fill: var(--icon-bg);
+}
+
+.exercise-icon .dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.exercise-icon .hole {
+  fill: var(--icon-bg);
+  stroke: none;
+}
+
+.exercise-icon .soft {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.3;
 }
 
 .exercise-head .exercise-name {
@@ -1044,8 +1153,9 @@ input.invalid {
 
 .icon-strip {
   display: flex;
+  overflow: hidden;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   margin-top: 10px;
 }
 
@@ -1283,7 +1393,7 @@ input.invalid {
 
 .summary-exercise {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
+  grid-template-columns: 42px 1fr auto;
   align-items: center;
   gap: 10px;
   padding: 8px 0;
@@ -1377,4 +1487,72 @@ input.invalid {
   min-width: 0;
   flex-direction: column;
   gap: 3px;
+}
+
+/* Profile: a row with a value and an arrow */
+.setting-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setting-value svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #6b7280;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Version history ---------- */
+
+.version-list {
+  padding-bottom: 4px;
+}
+
+.version-entry {
+  padding: 14px 0;
+}
+
+.version-entry + .version-entry {
+  border-top: 1px solid #374151;
+}
+
+.version-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.version-name {
+  font-weight: 700;
+}
+
+.version-latest {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #111827;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.version-date {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.version-changes {
+  margin: 0;
+  padding-left: 18px;
+  color: #d1d5db;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.version-changes li + li {
+  margin-top: 4px;
 }

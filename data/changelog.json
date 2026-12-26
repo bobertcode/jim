@@ -1,0 +1,43 @@
+[
+  {
+    "version": "v0.00.003",
+    "date": "2026-12-26",
+    "changes": [
+      "Exercise icons are now cute animals, one for each exercise (a crab for curls, a frog for squats, a turtle for shrugs, …)",
+      "Bigger icons everywhere",
+      "Adding an exercise: cards for each muscle group (Chest, Back, Shoulders, Arms, Legs & glutes, Core, Cardio), search at the bottom",
+      "More exercises: cable curl, triceps kickback, glute bridge, side plank, ab wheel",
+      "Version history (Profile → Version history)"
+    ]
+  },
+  {
+    "version": "v0.00.002",
+    "date": "2026-12-26",
+    "changes": [
+      "Start a workout: the start time is saved and a timer runs; tick off each set as you go",
+      "Finish: end time, duration, weight lifted, distance and sets done, with a line per exercise",
+      "Use today's weights and reps in the plan for next time",
+      "History of your finished workouts",
+      "Reps for strength sets, distance and time for cardio, seconds for holds like the plank",
+      "Distance unit (km / mi) in Settings",
+      "Home shows your real week"
+    ]
+  },
+  {
+    "version": "v0.00.001",
+    "date": "2026-12-25",
+    "changes": [
+      "Pill menu: Home, Workouts, Profile",
+      "Workouts: create your own, start from a plan or copy one of yours",
+      "Exercises with 3 sets to start with, add or remove sets, a weight for each set",
+      "Profile with settings: weight in kg or lb"
+    ]
+  },
+  {
+    "version": "v0.00.000",
+    "date": "2026-12-25",
+    "changes": [
+      "jim is up: log in with your traq account, landing page mock-up"
+    ]
+  }
+]

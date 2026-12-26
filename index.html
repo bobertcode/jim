@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.002" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.003" />
   </head>
 
   <body class="locked">
@@ -180,6 +180,15 @@
           </div>
         </div>
 
+        <h2 class="section-title">About</h2>
+        <div class="card settings">
+          <button id="openVersions" class="setting setting-button" type="button">
+            <span>Version history</span>
+            <span class="setting-value"><span class="muted" id="appVersion"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
+          </button>
+        </div>
+
         <h2 class="section-title">Account</h2>
         <div class="card settings">
           <button id="signOutButton" class="setting setting-button danger" type="button">Log out</button>
@@ -187,7 +196,6 @@
 
         <footer class="footer muted">
           <span id="connection" class="connection">Checking Supabase…</span>
-          <span id="appVersion"></span>
         </footer>
       </section>
     </main>
@@ -251,16 +259,35 @@
       <button id="deleteWorkoutButton" class="link-button danger delete-workout" type="button">Delete workout</button>
     </dialog>
 
-    <!-- Pick an exercise (or type your own) -->
-    <dialog id="exerciseDialog" class="sheet">
+    <!-- Pick an exercise: muscle group cards, then its exercises; search at the bottom -->
+    <dialog id="exerciseDialog" class="sheet picker-sheet">
       <div class="sheet-head">
-        <h2>Add exercise</h2>
+        <button type="button" class="icon-button" id="pickerBack" aria-label="Back to the muscle groups" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <h2 id="pickerTitle">Add exercise</h2>
         <button type="button" class="icon-button" data-close aria-label="Close">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
-      <input id="exerciseSearch" type="search" placeholder="Search or type a new exercise" autocomplete="off" enterkeyhint="done" />
       <div id="exercisePicker" class="picker"></div>
+      <div class="picker-search">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+          <input id="exerciseSearch" type="search" placeholder="Search, or type your own" aria-label="Search exercises" autocomplete="off" enterkeyhint="done" />
+        </label>
+      </div>
+    </dialog>
+
+    <!-- Every version and what changed (data/changelog.json) -->
+    <dialog id="versionDialog" class="sheet">
+      <div class="sheet-head">
+        <h2>Version history</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div id="versionList" class="version-list"><span class="muted">Loading…</span></div>
     </dialog>
 
     <!-- Home → Start workout: which one -->
@@ -317,9 +344,9 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.002" defer></script>
-    <script src="exercises.js?v=0.00.002" defer></script>
-    <script src="workouts.js?v=0.00.002" defer></script>
-    <script src="session.js?v=0.00.002" defer></script>
+    <script src="app.js?v=0.00.003" defer></script>
+    <script src="exercises.js?v=0.00.003" defer></script>
+    <script src="workouts.js?v=0.00.003" defer></script>
+    <script src="session.js?v=0.00.003" defer></script>
   </body>
 </html>

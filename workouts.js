@@ -49,9 +49,9 @@ function workoutSummary(workout) {
   return `${exercises} ${exercises === 1 ? "exercise" : "exercises"} · ${sets} ${sets === 1 ? "set" : "sets"}`;
 }
 
-// A row of small exercise icons (at most 6, then "+3")
+// A row of small exercise icons (at most 4, then "+3")
 function iconStrip(exercises) {
-  const shown = exercises.slice(0, 6).map((exercise) => exerciseBadge(exercise.name, true));
+  const shown = exercises.slice(0, 4).map((exercise) => exerciseBadge(exercise.name, true));
   const more = exercises.length - shown.length;
   return el("div", { className: "icon-strip" }, ...shown, more > 0 ? el("span", { className: "muted small", textContent: `+${more}` }) : null);
 }
