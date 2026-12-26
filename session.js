@@ -337,6 +337,33 @@ function exerciseLine(exercise) {
   return parts.join(" · ");
 }
 
+// Open / close an exercise's sets with a gentle slide instead of a jump
+function smoothToggle(event) {
+  const details = event.currentTarget.parentElement;
+  const content = details.querySelector(".summary-sets");
+  if (!content || reduceMotion() || !content.animate) return; // the browser just toggles it
+  event.preventDefault();
+  details._animation?.cancel();
+  const opening = !details.open || details.classList.contains("closing");
+  details.classList.toggle("closing", !opening);
+  if (opening) details.open = true;
+  const full = `${content.scrollHeight}px`;
+  const shown = { height: full, opacity: 1, marginBottom: "12px" };
+  const hidden = { height: "0px", opacity: 0, marginBottom: "0px" };
+  const animation = content.animate(opening ? [hidden, shown] : [shown, hidden], {
+    duration: 320,
+    easing: "cubic-bezier(.45,0,.25,1)", // ease in and out
+  });
+  details._animation = animation;
+  animation.onfinish = () => {
+    details._animation = null;
+    if (!opening) {
+      details.open = false;
+      details.classList.remove("closing");
+    }
+  };
+}
+
 // "60 kg × 8", "5 km · 30 min", "45 sec"
 function setText(fields, set) {
   const value = (field) => {
@@ -390,7 +417,7 @@ function renderSummary(session, justFinished) {
         { className: "summary-exercise" + (exerciseTotals(exercise, true).sets ? "" : " skipped") },
         el(
           "summary",
-          {},
+          { onclick: smoothToggle },
           exerciseBadge(exercise.name, true),
           el(
             "span",

@@ -1913,10 +1913,10 @@ dialog.picker-sheet[open] {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 0.2s;
+  transition: transform 0.32s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
-.summary-exercise[open] > summary > svg {
+.summary-exercise[open]:not(.closing) > summary > svg {
   transform: rotate(90deg);
 }
 
@@ -1929,6 +1929,7 @@ dialog.picker-sheet[open] {
 
 .summary-sets {
   display: grid;
+  overflow: hidden; /* while it slides open */
   gap: 6px;
   margin: 0 0 12px;
   padding: 0 0 0 76px;
@@ -2104,26 +2105,41 @@ dialog.picker-sheet[open] {
   text-align: center;
 }
 
+/* Date and weight side by side, the same height; Add underneath */
 .measure-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.measure-form input[type="date"] {
+.measure-form .value-field {
   min-width: 0;
-  padding: 11px 6px 11px 10px;
-  font-size: 15px;
-  background: #111827;
-  color-scheme: dark;
 }
 
-.measure-form .value-field input {
+.measure-form input {
+  box-sizing: border-box;
+  height: 48px;
+  min-width: 0;
+  width: 100%;
   background: #111827;
+}
+
+.measure-form input[type="date"] {
+  display: block;
+  padding: 0 10px 0 12px;
+  -webkit-appearance: none; /* iPhone: no built-in size or rounding */
+  appearance: none;
+  color-scheme: dark;
+  line-height: 46px;
+}
+
+.measure-form input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .measure-form .primary-button {
-  padding: 0 18px;
+  grid-column: 1 / -1;
+  min-height: 46px;
   border-radius: 12px;
 }
 

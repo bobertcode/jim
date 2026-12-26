@@ -1,5 +1,13 @@
 [
   {
+    "version": "v0.00.008",
+    "date": "2026-12-26",
+    "changes": [
+      "In your history, an exercise's sets now slide open and closed smoothly",
+      "Progress: the date and weight fields for a new measurement sit side by side at the same height, with the Add button underneath"
+    ]
+  },
+  {
     "version": "v0.00.007",
     "date": "2026-12-26",
     "changes": [
