@@ -505,7 +505,7 @@ $("signOutButton").addEventListener("click", async () => {
 
 // ---------- Pill menu ----------
 
-const VIEWS = ["workouts", "progress", "home", "social", "profile"];
+const VIEWS = ["social", "progress", "home", "workouts", "profile"];
 let currentView = "home";
 
 function showView(name) {
