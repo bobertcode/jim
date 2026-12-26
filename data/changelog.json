@@ -1,5 +1,19 @@
 [
   {
+    "version": "v0.00.014",
+    "date": "2026-12-26",
+    "changes": [
+      "A new look for the whole app: calmer and darker, with bigger titles, rounded numbers and no more boxes around everything",
+      "Home suggests the workout whose turn it is, with its animals lined up. Start it with one tap, or choose another",
+      "This week fills up with the animals of what you trained each day",
+      "A running workout stays right above the pill menu on every other page, and shows how far you are at the top",
+      "Bigger buttons for ticking off sets and everything else you tap during a workout",
+      "Workouts: the + button moved to the top as New, so it no longer covers your workouts",
+      "Progress: cleaner charts, and each muscle group's bar has its own colour",
+      "Easier to use with a keyboard, a screen reader or reduced transparency"
+    ]
+  },
+  {
     "version": "v0.00.013",
     "date": "2026-12-26",
     "changes": [

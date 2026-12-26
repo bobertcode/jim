@@ -345,6 +345,18 @@ const exerciseBadge = (name, size = false) =>
     groupOf(name),
   );
 
+// The animals of a workout side by side, each only once (at most 5)
+const crew = (exercises) => {
+  const seen = new Set();
+  return exercises
+    .filter((exercise) => {
+      const name = exerciseInfo(exercise.name).icon;
+      return !seen.has(name) && seen.add(name);
+    })
+    .slice(0, 5)
+    .map((exercise) => exerciseBadge(exercise.name));
+};
+
 // exercises: changed in place. session: with tick boxes for done sets.
 // onChange(structural): after every change; structural = the cards were redrawn
 function renderExerciseCards(container, exercises, { session = false, onChange = () => {} } = {}) {
@@ -361,7 +373,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
   container.replaceChildren(
     ...exercises.map((exercise, exerciseIndex) => {
       const fields = KIND_FIELDS[exercise.kind];
-      const columns = `28px repeat(${fields.length}, minmax(0, 1fr))${session ? " 40px" : ""} 28px`;
+      const columns = `26px repeat(${fields.length}, minmax(0, 1fr))${session ? " 48px" : ""} 32px`;
 
       const labels = el(
         "div",

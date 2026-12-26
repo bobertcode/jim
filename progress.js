@@ -94,7 +94,7 @@ function lineChart(box, points, { format, caption, empty }) {
     box.replaceChildren(el("p", { className: "chart-empty muted small", textContent: empty }));
     return;
   }
-  const width = Math.max(box.clientWidth, 260);
+  const width = Math.max(box.clientWidth, 220);
   const height = 190;
   const pad = { top: 18, right: 14, bottom: 26, left: 42 };
   const plotW = width - pad.left - pad.right;
@@ -194,7 +194,7 @@ function lineChart(box, points, { format, caption, empty }) {
 // bars: [{ label, value, title, text }] oldest first
 
 function barChart(box, bars, { caption }) {
-  const width = Math.max(box.clientWidth, 260);
+  const width = Math.max(box.clientWidth, 220);
   const height = 170;
   const pad = { top: 14, right: 6, bottom: 24, left: 42 };
   const plotW = width - pad.left - pad.right;
@@ -203,7 +203,7 @@ function barChart(box, bars, { caption }) {
   const step = niceStep(max || 1);
   const hi = Math.max(Math.ceil(max / step) * step, step);
   const slot = plotW / bars.length;
-  const barW = Math.max(slot - 4, 2);
+  const barW = Math.min(Math.max(slot - 4, 2), 24);
   const y = (v) => pad.top + plotH - (v / hi) * plotH;
 
   const svg = svgEl("svg", { width, height, viewBox: `0 0 ${width} ${height}`, class: "chart-svg", "aria-hidden": "true" });
@@ -478,6 +478,7 @@ function renderGroups() {
       const share = Math.round((sets / total) * 100);
       const fill = el("span", { className: "group-bar-fill" });
       fill.style.width = `${(sets / top) * 100}%`;
+      fill.style.setProperty("--bar", `var(--group-${group.id}, var(--accent))`);
       return el(
         "div",
         { className: "group-row" + (sets ? "" : " unused") },

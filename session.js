@@ -69,7 +69,18 @@ function lastSetsFor(name, kind) {
 const notReadyText = "Starting a workout needs a database update: run supabase/schema.sql again in Supabase (SQL Editor).";
 
 // workout: a plan, or null for an empty workout
+let starting = false; // a second tap while it's being saved must not start two
 async function startSession(workout) {
+  if (starting) return;
+  starting = true;
+  try {
+    await beginSession(workout);
+  } finally {
+    starting = false;
+  }
+}
+
+async function beginSession(workout) {
   if (activeSession) {
     showToast(`“${activeSession.name}” is still running.`);
     openSessionSheet();
@@ -138,7 +149,27 @@ function openStartSheet() {
   $("startDialog").showModal();
 }
 
-$("homeStartButton").addEventListener("click", openStartSheet);
+// The plan whose turn it is: never done, or done longest ago
+function lastDone(plan) {
+  const last = sessions.find((session) => session.workout_id === plan.id); // newest first
+  return last ? new Date(last.started_at).getTime() : 0;
+}
+
+function nextPlan() {
+  if (sessionsState !== "ready") return null;
+  return workouts.filter((plan) => plan.exercises.length).sort((a, b) => lastDone(a) - lastDone(b))[0] || null;
+}
+
+function lastDoneText(plan) {
+  const time = lastDone(plan);
+  if (!time) return "not done yet";
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(time).setHours(0, 0, 0, 0)) / 864e5);
+  return days <= 0 ? "done today" : days === 1 ? "last done yesterday" : `last done ${days} days ago`;
+}
+
+let shownPlan = null; // the plan on Home's card: Start starts exactly that one
+$("homeStartButton").addEventListener("click", () => (shownPlan && !activeSession ? startSession(shownPlan) : openStartSheet()));
+$("homeOtherButton").addEventListener("click", openStartSheet);
 
 // ---------- The running workout ----------
 
@@ -170,6 +201,9 @@ function renderLiveTotals() {
   if (done.kg) parts.push(formatTotalWeight(done.kg));
   if (done.km) parts.push(formatTotalDistance(done.km));
   $("sessionLive").textContent = parts.join(" · ");
+  const bar = $("sessionProgress");
+  bar.firstElementChild.style.width = `${all.sets ? (done.sets / all.sets) * 100 : 0}%`;
+  bar.classList.toggle("complete", all.sets > 0 && done.sets === all.sets);
 }
 
 function onSessionUnitChange() {
@@ -379,13 +413,15 @@ function renderSummary(session, justFinished) {
   const done = totals(session.exercises, true);
   const all = totals(session.exercises);
 
-  $("summaryHeading").textContent = justFinished ? "Workout done 💪" : session.name;
+  $("summaryHeading").textContent = justFinished ? "Workout done!" : session.name;
   $("summaryTitle").textContent = justFinished ? session.name : "";
   $("summaryTitle").hidden = !justFinished;
+  // The animals you trained with
+  $("summaryCrew").replaceChildren(...crew(session.exercises.filter((exercise) => exercise.sets.some((set) => set.done))));
   $("summaryWhen").textContent = `${dayName(session.started_at)} · ${timeOfDay(session.started_at)} – ${timeOfDay(session.ended_at)}`;
 
   const stat = (value, label) =>
-    el("div", { className: "summary-stat" }, el("div", { className: "stat-value", textContent: value }), el("div", { className: "stat-label", textContent: label }));
+    el("div", {}, el("div", { className: "stat-value", textContent: value }), el("div", { className: "stat-label", textContent: label }));
 
   const hasCardio = session.exercises.some((exercise) => exercise.kind === "cardio");
   $("summaryStats").replaceChildren(
@@ -535,26 +571,45 @@ function renderHomeStats() {
   $("homeIdle").hidden = Boolean(activeSession);
   if (activeSession) {
     $("homeActiveName").textContent = activeSession.name;
+    $("homeActiveCrew").replaceChildren(...crew(activeSession.exercises));
     const done = totals(activeSession.exercises, true);
     const all = totals(activeSession.exercises);
     $("homeActiveSets").textContent = `${done.sets} of ${all.sets} sets done`;
     tick();
   } else {
-    $("homeIdleText").textContent = workouts.length
-      ? "Pick one of your workouts, or start an empty one."
-      : "Start an empty workout, or create a plan under Workouts.";
+    shownPlan = nextPlan();
+    $("homeCrew").replaceChildren(...(shownPlan ? crew(shownPlan.exercises) : []));
+    $("homeIdleTitle").textContent = shownPlan ? shownPlan.name : "Start a workout";
+    $("homeIdleText").textContent = shownPlan
+      ? `${workoutSummary(shownPlan)}, ${lastDoneText(shownPlan)}`
+      : workouts.length
+        ? "Pick one of your workouts, or start an empty one."
+        : "Start an empty workout, or create a plan under Workouts.";
+    $("homeOtherButton").hidden = !shownPlan;
   }
 
   // This week, Monday first: the days you trained
   const monday = startOfWeek();
   const thisWeek = sessions.filter((session) => new Date(session.started_at) >= monday);
-  const trained = new Set(thisWeek.map((session) => (new Date(session.started_at).getDay() + 6) % 7));
+  const trained = new Map(thisWeek.map((session) => [(new Date(session.started_at).getDay() + 6) % 7, session]));
   const todayIndex = (new Date().getDay() + 6) % 7;
   const letters = ["M", "T", "W", "T", "F", "S", "S"];
   $("week").replaceChildren(
-    ...letters.map((letter, i) =>
-      el("div", { className: "day" + (trained.has(i) ? " done" : "") + (i === todayIndex ? " today" : ""), textContent: letter }),
-    ),
+    ...letters.map((letter, i) => {
+      const session = trained.get(i);
+      // The animal of the first exercise you did that day
+      const main = session?.exercises.find((exercise) => exercise.sets.some((set) => set.done)) || session?.exercises[0];
+      const date = new Date(monday);
+      date.setDate(date.getDate() + i);
+      const said = `${date.toLocaleDateString(undefined, { weekday: "long" })}${i === todayIndex ? ", today" : ""}: ${session ? session.name : "no workout"}`;
+      return el(
+        "li",
+        { className: "day" + (session ? " done" : "") + (i === todayIndex ? " today" : "") },
+        el("span", { className: "sr-only", textContent: said }),
+        el("span", { className: "day-spot", ariaHidden: "true" }, session ? exerciseBadge(main?.name || "", "mini") : null),
+        el("span", { className: "day-letter", ariaHidden: "true", textContent: letter }),
+      );
+    }),
   );
 
   const week = thisWeek.reduce(

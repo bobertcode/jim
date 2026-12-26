@@ -6,7 +6,7 @@
 
     <title>jim</title>
 
-    <meta name="theme-color" content="#111827" />
+    <meta name="theme-color" content="#0d0f14" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.013" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.014" />
   </head>
 
   <body class="locked">
@@ -84,13 +84,6 @@
     </section>
 
     <main id="app" hidden>
-      <header class="topbar">
-        <div class="app-brand">
-          <svg class="topbar-logo logo" viewBox="0 0 512 512" width="28" height="28" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1f2937"/><g transform="rotate(-30 256 256)" fill="currentColor"><rect x="136" y="236" width="240" height="40" rx="12" fill="#e5e7eb"/><rect x="96" y="166" width="52" height="180" rx="18"/><rect x="364" y="166" width="52" height="180" rx="18"/><rect x="56" y="196" width="44" height="120" rx="16"/><rect x="412" y="196" width="44" height="120" rx="16"/></g></svg>
-          <span>jim</span>
-        </div>
-      </header>
-
       <!-- A workout is running: tap to go back to it (session.js) -->
       <button id="activeBanner" class="active-banner" type="button" hidden>
         <span class="pulse" aria-hidden="true"></span>
@@ -107,55 +100,57 @@
 
         <p id="memberNote" class="note" hidden></p>
 
-        <!-- No workout running: start one -->
+        <!-- No workout running: the plan whose turn it is (session.js) -->
         <section class="card hero" id="homeIdle">
-          <div class="card-label">Ready to train?</div>
-          <div class="hero-title">Start a workout</div>
-          <p class="muted small hero-text" id="homeIdleText"></p>
+          <div class="crew" id="homeCrew" aria-hidden="true"></div>
+          <h2 class="hero-title" id="homeIdleTitle">Start a workout</h2>
+          <p class="muted hero-text" id="homeIdleText"></p>
           <button id="homeStartButton" class="primary-button wide" type="button">Start workout</button>
+          <button id="homeOtherButton" class="link-button" type="button" hidden>Choose another workout</button>
         </section>
 
         <!-- A workout is running -->
         <section class="card hero" id="homeActive" hidden>
-          <div class="card-label">Workout in progress</div>
+          <div class="crew" id="homeActiveCrew" aria-hidden="true"></div>
           <div class="hero-row">
-            <div class="hero-title" id="homeActiveName"></div>
+            <h2 class="hero-title" id="homeActiveName"></h2>
             <div class="hero-clock" data-clock>0:00</div>
           </div>
-          <p class="muted small hero-text" id="homeActiveSets"></p>
-          <button id="homeContinueButton" class="primary-button wide" type="button">Continue</button>
+          <p class="muted hero-text" id="homeActiveSets"></p>
+          <button id="homeContinueButton" class="primary-button wide" type="button">Continue workout</button>
         </section>
 
+        <h2 class="section-title">This week</h2>
         <section class="card">
-          <div class="card-label">This week</div>
-          <div class="week" id="week"></div>
-        </section>
-
-        <section class="stats">
-          <div class="card stat"><div class="stat-value" id="statWorkouts">0</div><div class="stat-label">workouts</div></div>
-          <div class="card stat"><div class="stat-value" id="statTime">0 min</div><div class="stat-label">time trained</div></div>
-          <div class="card stat"><div class="stat-value" id="statWeight">0 kg</div><div class="stat-label">weight lifted</div></div>
-          <div class="card stat"><div class="stat-value" id="statDistance">0 km</div><div class="stat-label">distance</div></div>
+          <ul class="week" id="week"></ul>
+          <div class="stats">
+            <div><div class="stat-value" id="statWorkouts">0</div><div class="stat-label">workouts</div></div>
+            <div><div class="stat-value" id="statTime">0 min</div><div class="stat-label">time trained</div></div>
+            <div><div class="stat-value" id="statWeight">0 kg</div><div class="stat-label">weight lifted</div></div>
+            <div><div class="stat-value" id="statDistance">0 km</div><div class="stat-label">distance</div></div>
+          </div>
         </section>
       </section>
 
       <!-- ---------- Workouts: your plans (workouts.js) ---------- -->
       <section id="workoutsView" class="view" hidden>
-        <h1 class="view-title">My workouts</h1>
+        <div class="view-head">
+          <h1 class="view-title">Workouts</h1>
+          <button id="addWorkoutButton" class="add-button" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            New
+          </button>
+        </div>
         <p id="workoutsMessage" class="note" hidden></p>
         <div id="workoutList" class="workout-list"></div>
         <div id="workoutsEmpty" class="empty" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" /></svg>
           <p><strong>No workouts yet</strong></p>
-          <p class="muted">Tap + to create your first one, or start from a plan.</p>
+          <p class="muted">Tap New to build your first one, or start from a ready-made plan.</p>
         </div>
 
         <h2 class="section-title" id="historyTitle" hidden>History</h2>
         <div id="historyList" class="history-list"></div>
-
-        <button id="addWorkoutButton" class="fab" type="button" aria-label="Add workout">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        </button>
       </section>
 
       <!-- ---------- Profile & settings ---------- -->
@@ -217,6 +212,7 @@
       </section>
 
       <section id="profileView" class="view" hidden>
+        <h1 class="sr-only">Profile</h1>
         <div class="profile-head">
           <div class="profile-avatar" id="profileAvatar">?</div>
           <div>
@@ -463,6 +459,7 @@
           <div class="muted small" id="sessionStarted"></div>
         </div>
         <button type="button" class="primary-button finish-button" id="sessionFinish">Finish</button>
+        <div class="session-progress" id="sessionProgress" aria-hidden="true"><span></span></div>
       </div>
       <h2 class="session-name" id="sessionName"></h2>
       <p class="session-live" id="sessionLive"></p>
@@ -479,6 +476,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
+      <div class="crew" id="summaryCrew" aria-hidden="true"></div>
       <div class="summary-title" id="summaryTitle"></div>
       <p class="muted small summary-when" id="summaryWhen"></p>
       <div class="summary-stats" id="summaryStats"></div>
@@ -494,11 +492,11 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.013" defer></script>
-    <script src="icons.js?v=0.00.013" defer></script>
-    <script src="exercises.js?v=0.00.013" defer></script>
-    <script src="workouts.js?v=0.00.013" defer></script>
-    <script src="session.js?v=0.00.013" defer></script>
-    <script src="progress.js?v=0.00.013" defer></script>
+    <script src="app.js?v=0.00.014" defer></script>
+    <script src="icons.js?v=0.00.014" defer></script>
+    <script src="exercises.js?v=0.00.014" defer></script>
+    <script src="workouts.js?v=0.00.014" defer></script>
+    <script src="session.js?v=0.00.014" defer></script>
+    <script src="progress.js?v=0.00.014" defer></script>
   </body>
 </html>
