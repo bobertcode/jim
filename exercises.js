@@ -282,41 +282,78 @@ function formatTotalWeight(kg) {
   return `${Math.round(value).toLocaleString()} ${unit}`;
 }
 
-// What a weight is about as heavy as. Rough averages, in kg.
-const COMPARISONS = [
-  { kg: 0.2, emoji: "🍎", one: "apple", many: "apples" },
-  { kg: 1, emoji: "🍍", one: "pineapple", many: "pineapples" },
-  { kg: 2, emoji: "🐇", one: "rabbit", many: "rabbits" },
-  { kg: 4.5, emoji: "🐈", one: "cat", many: "cats" },
-  { kg: 6, emoji: "🎳", one: "bowling ball", many: "bowling balls" },
-  { kg: 12, emoji: "🐕", one: "corgi", many: "corgis" },
-  { kg: 30, emoji: "🦮", one: "golden retriever", many: "golden retrievers" },
-  { kg: 75, emoji: "🧍", one: "human", many: "humans" },
-  { kg: 100, emoji: "🐼", one: "giant panda", many: "giant pandas" },
-  { kg: 190, emoji: "🦁", one: "lion", many: "lions" },
-  { kg: 450, emoji: "🎹", one: "grand piano", many: "grand pianos" },
-  { kg: 700, emoji: "🐄", one: "cow", many: "cows" },
-  { kg: 1400, emoji: "🚗", one: "car", many: "cars" },
-  { kg: 2300, emoji: "🦏", one: "rhino", many: "rhinos" },
-  { kg: 5000, emoji: "🐘", one: "elephant", many: "elephants" },
-  { kg: 8000, emoji: "🦖", one: "T. rex", many: "T. rexes" },
+// What a weight is about as heavy as. Rough averages in kg, lightest first.
+const WEIGHT_THINGS = [
+  { size: 0.2, emoji: "🍎", one: "apple", many: "apples" },
+  { size: 1, emoji: "🍍", one: "pineapple", many: "pineapples" },
+  { size: 2, emoji: "🐇", one: "rabbit", many: "rabbits" },
+  { size: 4.5, emoji: "🐈", one: "cat", many: "cats" },
+  { size: 6, emoji: "🎳", one: "bowling ball", many: "bowling balls" },
+  { size: 12, emoji: "🐕", one: "corgi", many: "corgis" },
+  { size: 30, emoji: "🦮", one: "golden retriever", many: "golden retrievers" },
+  { size: 75, emoji: "🧍", one: "human", many: "humans" },
+  { size: 100, emoji: "🐼", one: "giant panda", many: "giant pandas" },
+  { size: 190, emoji: "🦁", one: "lion", many: "lions" },
+  { size: 450, emoji: "🎹", one: "grand piano", many: "grand pianos" },
+  { size: 700, emoji: "🐄", one: "cow", many: "cows" },
+  { size: 1400, emoji: "🚗", one: "car", many: "cars" },
+  { size: 2300, emoji: "🦏", one: "rhino", many: "rhinos" },
+  { size: 5000, emoji: "🐘", one: "elephant", many: "elephants" },
+  { size: 8000, emoji: "🦖", one: "T. rex", many: "T. rexes" },
 ];
 
-// 900 kg → { emoji: "🧍", text: "12 humans" }; null when nothing was lifted.
-// Only things that fit well (1 to 25 of them, at most 10% off). The seed (the
-// exercise's name) varies which one, but the same total always gives the same.
-function compareWeight(kg, seed = "") {
-  if (!(kg > 0)) return null;
-  const options = COMPARISONS.map((thing) => {
-    const count = Math.max(1, Math.round(kg / thing.kg));
-    return { thing, count, off: Math.abs((count * thing.kg) / kg - 1) };
+// What a distance is about as long as. In km, shortest first.
+const DISTANCE_THINGS = [
+  { size: 0.012, emoji: "🚌", one: "city bus", many: "city buses in a row" },
+  { size: 0.025, emoji: "🐋", one: "blue whale", many: "blue whales in a row" },
+  { size: 0.07, emoji: "✈️", one: "jumbo jet", many: "jumbo jets in a row" },
+  { size: 0.105, emoji: "⚽", one: "football pitch", many: "football pitches" },
+  { size: 0.269, emoji: "🚢", one: "Titanic", many: "Titanics in a row" },
+  { size: 0.33, emoji: "🗼", one: "Eiffel Tower", many: "Eiffel Towers stacked up" },
+  { size: 0.4, emoji: "🏟️", one: "lap of a running track", many: "laps of a running track" },
+  { size: 0.828, emoji: "🏙️", one: "Burj Khalifa", many: "Burj Khalifas stacked up" },
+  { size: 2.74, emoji: "🌉", one: "Golden Gate Bridge", many: "Golden Gate Bridges" },
+  { size: 8.85, emoji: "🏔️", one: "Mount Everest", many: "Mount Everests stacked up" },
+  { size: 33, emoji: "🌊", one: "English Channel crossing", many: "English Channel crossings" },
+  { size: 42.195, emoji: "🏅", one: "marathon", many: "marathons" },
+];
+
+// 900 kg → { emoji: "🧍", text: "12 humans" }; null when there's nothing.
+// Only things that fit well (1 to 25 of them, at most 10% off). The seed (an
+// exercise's name, a workout's id) varies which one, but the same total
+// always gives the same.
+function compareTo(things, total, seed = "") {
+  if (!(total > 0)) return null;
+  const options = things.map((thing) => {
+    const count = Math.max(1, Math.round(total / thing.size));
+    return { thing, count, off: Math.abs((count * thing.size) / total - 1) };
   });
   const good = options.filter(({ count, off }) => count <= 25 && off <= 0.1);
-  const number = [...`${seed}${Math.round(kg)}`].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
+  const number = [...`${seed}${Math.round(total * 10) / 10}`].reduce((sum, char) => (sum * 31 + char.codePointAt(0)) >>> 0, 7);
   // Nothing fits: as few as possible when it's huge, else the closest
   const last = options.at(-1);
   const { thing, count } = good.length ? good[number % good.length] : last.count > 25 ? last : options.reduce((a, b) => (b.off < a.off ? b : a));
   return { emoji: thing.emoji, text: `${count.toLocaleString()} ${count === 1 ? thing.one : thing.many}` };
+}
+
+// done: from exerciseTotals or totals → [{ emoji, text, kind }], weight first
+const comparisons = (done, seed) =>
+  [
+    { kind: "weight", ...compareTo(WEIGHT_THINGS, done.kg, seed) },
+    { kind: "distance", ...compareTo(DISTANCE_THINGS, done.km, seed) },
+  ].filter((like) => like.text);
+
+// One small line: "🦁 About 9 lions"; null when there's nothing to compare
+function likeLine(done, seed) {
+  const likes = comparisons(done, seed);
+  if (!likes.length) return null;
+  return el(
+    "span",
+    { className: "like-line muted small" },
+    ...likes.map((like) =>
+      el("span", { className: "like" }, el("span", { ariaHidden: "true", textContent: like.emoji }), el("span", { textContent: `About ${like.text}` })),
+    ),
+  );
 }
 
 function formatTotalDistance(km) {
@@ -494,11 +531,11 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
       });
 
       const card = el("div", { className: "card exercise-card" });
-      // Exercise done: everything lifted in it, and what that's as heavy as
+      // Exercise done: its weight or distance added up, and what that's like
       const lifted = el("div", { className: "lifted", role: "status" });
       const renderLifted = () => {
-        const kg = session && exercise.sets.every((set) => set.done) ? exerciseTotals(exercise, true).kg : 0;
-        const like = compareWeight(kg, exercise.name);
+        const done = exerciseTotals(exercise, true);
+        const [like] = session && done.sets === exercise.sets.length ? comparisons(done, exercise.name) : [];
         lifted.replaceChildren(
           ...(like
             ? [
@@ -506,7 +543,7 @@ function renderExerciseCards(container, exercises, { session = false, onChange =
                 el(
                   "span",
                   { className: "lifted-text" },
-                  el("strong", { textContent: `You lifted ${formatTotalWeight(kg)}` }),
+                  el("strong", { textContent: like.kind === "weight" ? `You lifted ${formatTotalWeight(done.kg)}` : `You covered ${formatTotalDistance(done.km)}` }),
                   el("span", { className: "muted small", textContent: `That's about ${like.text}` }),
                 ),
               ]

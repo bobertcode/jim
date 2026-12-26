@@ -430,6 +430,20 @@ function renderSummary(session, justFinished) {
     stat(formatTotalWeight(done.kg), "weight lifted"),
     hasCardio || done.km ? stat(formatTotalDistance(done.km), "distance") : stat(String(done.reps), "reps"),
     stat(`${done.sets}/${all.sets}`, "sets done"),
+    // The whole workout added up: what that's like
+    ...comparisons(done, session.id).map((like) =>
+      el(
+        "div",
+        { className: "summary-like" },
+        el("span", { className: "lifted-emoji", ariaHidden: "true", textContent: like.emoji }),
+        el(
+          "span",
+          { className: "lifted-text" },
+          el("strong", { textContent: `About ${like.text}` }),
+          el("span", { className: "muted small", textContent: like.kind === "weight" ? "All the weight you lifted" : "All the distance you covered" }),
+        ),
+      ),
+    ),
   );
 
   // Each exercise opens to show its sets: reps × weight, done or not
@@ -461,6 +475,7 @@ function renderSummary(session, justFinished) {
             { className: "summary-exercise-text" },
             el("span", { className: "summary-exercise-name", textContent: exercise.name }),
             el("span", { className: "muted small", textContent: exerciseLine(exercise) }),
+            likeLine(exerciseTotals(exercise, true), exercise.name),
           ),
           icon(ICONS.chevron),
         ),
@@ -550,6 +565,7 @@ function renderHistory() {
           { className: "history-text" },
           el("div", { className: "workout-card-name", textContent: session.name }),
           el("div", { className: "muted small", textContent: sessionLine(session) }),
+          likeLine(totals(session.exercises, true), session.id),
           session.gym ? el("div", { className: "history-gym muted small" }, gymIcon(session.gym), el("span", { textContent: gymLabel(session.gym) })) : null,
         ),
         icon(ICONS.chevron),

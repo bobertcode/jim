@@ -1,5 +1,14 @@
 [
   {
+    "version": "v0.00.018",
+    "date": "2026-12-26",
+    "changes": [
+      "Distance has comparisons too: finish a run or a ride and see how many Eiffel Towers, football pitches or marathons it was",
+      "The workout summary compares everything you lifted and covered in total, and each exercise on its own",
+      "History shows the comparison for each workout"
+    ]
+  },
+  {
     "version": "v0.00.017",
     "date": "2026-12-26",
     "changes": [

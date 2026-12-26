@@ -1194,6 +1194,34 @@ input.invalid {
   min-width: 0;
 }
 
+/* The whole workout: across the totals, under them */
+.summary-like {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.summary-like + .summary-like {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* History and the summary's exercises: one small line */
+.like-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+}
+
+.like {
+  display: inline-flex;
+  gap: 6px;
+}
+
 .add-exercise {
   margin-top: 4px;
 }
