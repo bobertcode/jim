@@ -153,10 +153,15 @@ function exerciseInfo(name) {
 
 function exerciseIcon(iconName) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 48 48");
+  svg.setAttribute("viewBox", "-2 -2 52 52"); // a little room for the border
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("class", "exercise-icon");
-  svg.innerHTML = EXERCISE_ICONS[iconName] || EXERCISE_ICONS.generic;
+  // Drawn twice: first the floor and the equipment, flat and grey; then the
+  // animal on top with the white sticker border and shadow (filter #sticker
+  // in index.html). CSS hides the animal in the first pass and the
+  // equipment in the second.
+  const art = EXERCISE_ICONS[iconName] || EXERCISE_ICONS.generic;
+  svg.innerHTML = `<g class="kit">${art}</g><g class="animal" filter="url(#sticker)">${art}</g>`;
   return svg;
 }
 

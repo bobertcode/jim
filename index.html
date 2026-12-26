@@ -17,10 +17,23 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.004" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.005" />
   </head>
 
   <body class="locked">
+    <!-- Sticker look for the exercise icons: white border + soft shadow -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <filter id="sticker" x="-15%" y="-15%" width="130%" height="135%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="0.9" />
+        <feComponentTransfer result="grow"><feFuncA type="linear" slope="14" intercept="-0.9" /></feComponentTransfer>
+        <feFlood flood-color="#f8fafc" />
+        <feComposite in2="grow" operator="in" result="border" />
+        <feOffset in="grow" dx="0.5" dy="1.2" result="moved" />
+        <feFlood flood-color="#020617" flood-opacity="0.45" />
+        <feComposite in2="moved" operator="in" result="shadow" />
+        <feMerge><feMergeNode in="shadow" /><feMergeNode in="border" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </svg>
     <!-- Logged out: log in or sign up first. Same accounts as traq (one Supabase project) -->
     <section id="authGate" class="auth-gate">
       <header class="brand">
@@ -351,10 +364,10 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.004" defer></script>
-    <script src="icons.js?v=0.00.004" defer></script>
-    <script src="exercises.js?v=0.00.004" defer></script>
-    <script src="workouts.js?v=0.00.004" defer></script>
-    <script src="session.js?v=0.00.004" defer></script>
+    <script src="app.js?v=0.00.005" defer></script>
+    <script src="icons.js?v=0.00.005" defer></script>
+    <script src="exercises.js?v=0.00.005" defer></script>
+    <script src="workouts.js?v=0.00.005" defer></script>
+    <script src="session.js?v=0.00.005" defer></script>
   </body>
 </html>

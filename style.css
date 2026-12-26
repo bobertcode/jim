@@ -1118,8 +1118,13 @@ dialog.picker-sheet[open] {
 .exercise-icon {
   width: 70px;
   height: 70px;
+  --a: var(--accent);
+  --d: color-mix(in srgb, var(--accent) 55%, #0b1220); /* far limbs, spikes */
+  --l: color-mix(in srgb, var(--accent) 45%, #fff); /* muzzles, bellies */
+  --eq: #cbd5e1; /* equipment */
+  --ink: #0f172a; /* eyes */
   fill: none;
-  stroke: currentColor;
+  stroke: var(--eq);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1140,29 +1145,79 @@ dialog.picker-sheet[open] {
   height: 74px;
 }
 
+/* Sticker-style animals (icons.js). The kit pass shows only the equipment
+   and floor; the animal pass (with the sticker filter) only the animal. */
+.exercise-icon .kit :is(.ko, .limb, .hd, .part, .muz, .soft, .dk, .dkl, .dot, .hole),
+.exercise-icon .animal :is(.plate, .hub, .gnd):not(.front),
+.exercise-icon .animal > :is(path, circle, rect, ellipse):not([class]) {
+  display: none;
+}
+
+.exercise-icon .hub {
+  fill: #64748b;
+  stroke: none;
+}
+
+.exercise-icon .hd * {
+  stroke: var(--a);
+}
+
 .exercise-icon .ko {
-  fill: var(--icon-bg);
+  fill: var(--a);
+  stroke: var(--a);
+}
+
+.exercise-icon .part {
+  stroke: var(--a);
+}
+
+.exercise-icon .limb {
+  fill: var(--a);
+  stroke: var(--d);
+  stroke-width: 0.9;
+  paint-order: stroke; /* a thin dark edge where a limb crosses the body */
+}
+
+.exercise-icon .far,
+.exercise-icon .dk {
+  fill: var(--d);
+  stroke: var(--d);
+}
+
+.exercise-icon .dkl {
+  stroke: var(--d);
+  stroke-width: 1.6;
+}
+
+.exercise-icon .muz,
+.exercise-icon .soft {
+  fill: var(--l);
+  stroke: none;
+}
+
+.exercise-icon .plate {
+  fill: var(--eq);
+  stroke: var(--eq);
 }
 
 .exercise-icon .dot {
-  fill: currentColor;
+  fill: var(--ink);
   stroke: none;
 }
 
 .exercise-icon .hole {
-  fill: var(--icon-bg);
+  fill: #f8fafc;
   stroke: none;
 }
 
-.exercise-icon .soft {
-  fill: currentColor;
-  stroke: none;
-  opacity: 0.3;
+.exercise-icon .gnd {
+  stroke: var(--a);
+  opacity: 0.4;
 }
 
-/* Limbs: the inside of the tube */
-.exercise-icon .tube {
-  stroke: var(--icon-bg);
+.exercise-icon .shadow {
+  fill: #020617;
+  stroke: none;
 }
 
 .exercise-head .exercise-name {

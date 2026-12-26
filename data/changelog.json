@@ -1,5 +1,16 @@
 [
   {
+    "version": "v0.00.005",
+    "date": "2026-12-26",
+    "changes": [
+      "New look for the exercise icons: the animals are now filled-in stickers with a white border and a soft shadow",
+      "Bodies are rounder, and arms and legs go from thick to thin",
+      "Simpler faces: just dot eyes",
+      "Equipment (bars, plates, benches) is drawn in light grey behind the animals",
+      "The squat frog now squats side on, with the bar on its back"
+    ]
+  },
+  {
     "version": "v0.00.004",
     "date": "2026-12-26",
     "changes": [
