@@ -416,6 +416,7 @@ function renderSummary(session, justFinished) {
   $("summaryHeading").textContent = justFinished ? "Workout done!" : session.name;
   $("summaryTitle").textContent = justFinished ? session.name : "";
   $("summaryTitle").hidden = !justFinished;
+  renderSummaryGym(session); // gyms.js
   // The animals you trained with
   $("summaryCrew").replaceChildren(...crew(session.exercises.filter((exercise) => exercise.sets.some((set) => set.done))));
   $("summaryWhen").textContent = `${dayName(session.started_at)} · ${timeOfDay(session.started_at)} – ${timeOfDay(session.ended_at)}`;
@@ -549,6 +550,7 @@ function renderHistory() {
           { className: "history-text" },
           el("div", { className: "workout-card-name", textContent: session.name }),
           el("div", { className: "muted small", textContent: sessionLine(session) }),
+          session.gym ? el("div", { className: "history-gym muted small" }, gymIcon(session.gym), el("span", { textContent: gymLabel(session.gym) })) : null,
         ),
         icon(ICONS.chevron),
       ),

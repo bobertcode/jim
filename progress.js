@@ -16,6 +16,7 @@ function renderProgress() {
   renderVolume();
   renderExerciseProgress();
   renderGroups();
+  renderGymProgress(); // gyms.js
 }
 
 // Redraw at the new width when the screen turns or resizes

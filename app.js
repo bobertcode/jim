@@ -199,6 +199,20 @@ function normalizeGroupColours(value) {
 let groupColours = normalizeGroupColours(store.get("groupColours"));
 const groupColour = (id) => groupColours[id] || GROUP_DEFAULTS[id];
 
+// Your gyms (gyms.js): [{ id, name, area, address, lat, lon }]
+function normalizeGyms(value) {
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      value = null;
+    }
+  }
+  return (Array.isArray(value) ? value : []).filter((gym) => gym && typeof gym.id === "string" && typeof gym.name === "string" && gym.name && gym.id !== "home");
+}
+
+let gyms = normalizeGyms(store.get("gyms"));
+
 let colourTarget = null; // what the palette is open for: a muscle group, or null = the app
 
 // The app's logo (also the browser tab icon) in a colour
@@ -291,7 +305,7 @@ $("resetGroupColours").addEventListener("click", () => setPreferences({ groupCol
 
 // ---------- Saving preferences ----------
 
-// settings: { unit, distanceUnit, accent, groupColours } (any of them)
+// settings: { unit, distanceUnit, accent, groupColours, gyms } (any of them)
 // Body: height and weight measurements over time (Profile, Progress).
 // Kept with the settings: { heightCm, weights: [{ date: "2026-12-26", kg }] }
 function normalizeBody(raw) {
@@ -335,6 +349,10 @@ function setPreferences(settings, { save = true } = {}) {
   if ("groupColours" in settings) {
     groupColours = normalizeGroupColours(settings.groupColours);
     store.set("groupColours", JSON.stringify(groupColours));
+  }
+  if ("gyms" in settings) {
+    gyms = normalizeGyms(settings.gyms);
+    store.set("gyms", JSON.stringify(gyms));
   }
   if ("body" in settings) {
     bodyData = normalizeBody(settings.body);
@@ -381,7 +399,7 @@ async function saveSettings() {
   if (!user || !sb) return;
   const { error } = await sb
     .from("user_settings")
-    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent, groupColours, body: bodyData }, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, settings: { unit, distanceUnit, accent, groupColours, gyms, body: bodyData }, updated_at: new Date().toISOString() });
   if (error && !notSetUp(error)) console.error(error);
 }
 

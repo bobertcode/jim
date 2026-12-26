@@ -47,6 +47,10 @@ create table if not exists jim.sessions (
   updated_at timestamptz not null default now()
 );
 
+-- Where you trained, chosen after Finish: { "id", "name", "area", "address", "lat", "lon" }
+-- (Home is only { "id": "home", "name": "Home" })
+alter table jim.sessions add column if not exists gym jsonb check (gym is null or jsonb_typeof(gym) = 'object');
+
 create index if not exists sessions_user_started_idx on jim.sessions (user_id, started_at desc);
 
 -- Only one workout running at a time

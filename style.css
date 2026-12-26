@@ -1259,7 +1259,8 @@ dialog.picker-sheet[open] {
   pointer-events: none;
 }
 
-#exerciseSearch {
+#exerciseSearch,
+#gymSearch {
   padding-left: 40px;
   border-radius: 999px;
   font-size: 16px; /* no zoom on iPhones */
@@ -1823,6 +1824,159 @@ body:has(.active-banner:not([hidden])) {
   flex-direction: column;
   gap: 10px;
   margin-top: 18px;
+}
+
+/* ---------- Gyms (gyms.js) ---------- */
+
+.summary-place {
+  margin: 0 0 16px;
+}
+
+.summary-place-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 16px 8px 12px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--raised);
+  color: var(--text);
+  text-align: left;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+
+.chip-add {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+:is(.chip, .gym-row, .history-gym) svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gym-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  flex: none;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.gym-row:last-child {
+  border-bottom: 0;
+}
+
+button.gym-row:active {
+  background: var(--raised);
+}
+
+.gym-row > svg {
+  color: var(--muted);
+}
+
+.gym-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.gym-own,
+.gym-own > svg {
+  color: var(--accent-text);
+}
+
+.gym-hint {
+  margin: 12px 4px;
+}
+
+.gym-status {
+  margin: 0 4px 4px;
+}
+
+.gym-status:empty {
+  display: none;
+}
+
+.gym-credit {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.gym-credit a {
+  color: inherit;
+}
+
+.history-gym {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.history-gym svg {
+  width: 14px;
+  height: 14px;
+}
+
+.history-gym span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gym-lead {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+/* Progress: name and number above the bar, so long names fit */
+.place-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.place-name {
+  font-weight: 600;
+}
+
+.place-row .group-bar {
+  grid-column: 1 / -1;
 }
 
 /* ---------- History ---------- */

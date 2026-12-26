@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.015" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.016" />
   </head>
 
   <body class="locked">
@@ -209,6 +209,13 @@
           </div>
           <div id="groupBars" class="group-bars"></div>
         </div>
+
+        <section id="gymProgress">
+          <h2 class="section-title">Where you train</h2>
+          <div class="card">
+            <div id="gymBars" class="group-bars"></div>
+          </div>
+        </section>
       </section>
 
       <section id="profileView" class="view" hidden>
@@ -269,6 +276,15 @@
             </span>
             <span class="setting-value">
               <span class="group-dots" id="groupDots" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </span>
+          </button>
+          <button id="openGyms" class="setting setting-button" type="button" aria-haspopup="dialog">
+            <span>
+              <span class="setting-label">My gyms</span>
+              <span class="muted small">Places to choose after a workout</span>
+            </span>
+            <span class="setting-value">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
             </span>
           </button>
@@ -401,6 +417,25 @@
       </div>
     </dialog>
 
+    <!-- Where you trained: your gyms, search at the bottom (gyms.js) -->
+    <dialog id="gymDialog" class="sheet picker-sheet">
+      <div class="sheet-head">
+        <h2 id="gymTitle">My gyms</h2>
+        <button type="button" class="icon-button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <p class="muted small gym-status" id="gymStatus" role="status"></p>
+      <div id="gymList" class="picker"></div>
+      <div class="picker-search">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+          <input id="gymSearch" type="search" maxlength="80" placeholder="Search a gym, street or city" aria-label="Search for a gym" autocomplete="off" enterkeyhint="search" />
+        </label>
+        <p class="muted small gym-credit">Places © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, search by Photon</p>
+      </div>
+    </dialog>
+
     <!-- Every version and what changed (data/changelog.json) -->
     <!-- Profile → Exercise colours: the muscle groups; tap one for the palette -->
     <dialog id="groupColoursDialog" class="sheet">
@@ -479,6 +514,10 @@
       <div class="crew" id="summaryCrew" aria-hidden="true"></div>
       <div class="summary-title" id="summaryTitle"></div>
       <p class="muted small summary-when" id="summaryWhen"></p>
+      <div class="summary-place">
+        <h3 class="summary-place-title" id="summaryGymTitle"></h3>
+        <div class="chips" id="summaryGyms" role="group" aria-labelledby="summaryGymTitle"></div>
+      </div>
       <div class="summary-stats" id="summaryStats"></div>
       <div class="summary-exercises" id="summaryExercises"></div>
       <div class="summary-actions">
@@ -492,11 +531,12 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.015" defer></script>
-    <script src="icons.js?v=0.00.015" defer></script>
-    <script src="exercises.js?v=0.00.015" defer></script>
-    <script src="workouts.js?v=0.00.015" defer></script>
-    <script src="session.js?v=0.00.015" defer></script>
-    <script src="progress.js?v=0.00.015" defer></script>
+    <script src="app.js?v=0.00.016" defer></script>
+    <script src="icons.js?v=0.00.016" defer></script>
+    <script src="exercises.js?v=0.00.016" defer></script>
+    <script src="workouts.js?v=0.00.016" defer></script>
+    <script src="gyms.js?v=0.00.016" defer></script>
+    <script src="session.js?v=0.00.016" defer></script>
+    <script src="progress.js?v=0.00.016" defer></script>
   </body>
 </html>

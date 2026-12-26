@@ -1,5 +1,15 @@
 [
   {
+    "version": "v0.00.016",
+    "date": "2026-12-26",
+    "changes": [
+      "Choose where you trained when you finish a workout: at home, or a gym you search for by name, street or a place nearby",
+      "History shows the place of each workout. Open an older workout to add or change its place",
+      "Progress: Where you train shows which gym you go to most",
+      "Profile: My gyms, to add or remove places"
+    ]
+  },
+  {
     "version": "v0.00.015",
     "date": "2026-12-26",
     "changes": [
