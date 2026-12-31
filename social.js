@@ -185,6 +185,7 @@ function pageReady(page, ready, extraNote = "") {
   $(`${page}Note`).hidden = !note;
   $(`${page}Note`).textContent = note;
   $(`${page}Content`).hidden = !show;
+  $(`${page}Retry`).hidden = !approved || !social.failed;
   $(`${page}Loading`).hidden = show || (Boolean(memberStatus) && !approved);
   return show;
 }
@@ -236,6 +237,8 @@ function renderFriends() {
   fill("sentBox", "sentList", people(sentRequests()), personRow);
   $("friendsEmpty").hidden = Boolean(social.friendships.length) || !social.loaded;
 }
+
+["homeRetry", "socialRetry"].forEach((id) => $(id).addEventListener("click", () => loadSocial()));
 
 $("feedMore").addEventListener("click", async (event) => {
   const button = event.currentTarget;
@@ -480,7 +483,7 @@ function openComments(postId) {
   $("commentInput").value = "";
   fitComment();
   renderComments();
-  $("commentsDialog").showModal();
+  openSheet($("commentsDialog"));
   $("commentList").scrollTop = 0;
 }
 
@@ -712,7 +715,7 @@ $("openAddFriend").addEventListener("click", () => {
   $("friendSearch").value = "";
   social.results = null;
   renderFriendSearch();
-  $("friendDialog").showModal();
+  openSheet($("friendDialog"));
 });
 
 function renderFriendSearch() {
@@ -760,7 +763,7 @@ function openPerson(id) {
   social.personId = id;
   $("personPosts").replaceChildren();
   renderPerson();
-  if (!$("personDialog").open) $("personDialog").showModal();
+  if (!$("personDialog").open) openSheet($("personDialog"));
   $("personDialog").scrollTop = 0;
 }
 
@@ -799,7 +802,7 @@ function openUsername(next = null) {
   afterUsername = next;
   $("usernameInput").value = username || "";
   $("usernameError").textContent = "";
-  $("usernameDialog").showModal();
+  openSheet($("usernameDialog"));
 }
 
 $("openUsername").addEventListener("click", () => openUsername());
@@ -835,7 +838,7 @@ $("usernameForm").addEventListener("submit", (event) => {
 
 function openSignups() {
   renderSignups();
-  $("signupsDialog").showModal();
+  openSheet($("signupsDialog"));
   friendsChanged().then(renderSignups);
 }
 

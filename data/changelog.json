@@ -1,5 +1,18 @@
 [
   {
+    "version": "v0.00.030",
+    "date": "2026-12-31",
+    "changes": [
+      "A new look that matches drinq: black and quiet greys, rounder buttons and glass on what floats, so the animals bring the colour",
+      "Your plans are pictures of their animals now. Tap one to open it, or the play button on it to start",
+      "Pull a sheet down to close it",
+      "Tap the page you're on in the menu to go back to its top. Other pages stay where you left them",
+      "New versions load by themselves when you open jim or come back to it",
+      "Profile starts with Settings, then Body",
+      "No connection? A Try again button shows up"
+    ]
+  },
+  {
     "version": "v0.00.029",
     "date": "2026-12-26",
     "changes": [

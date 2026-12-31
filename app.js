@@ -168,6 +168,13 @@ const ACCENTS = [
   ["cyan", "Cyan", "#22d3ee"],
 ].map(([id, name, color]) => ({ id, name, color }));
 
+// The text on it is black or white, whichever reads better (WCAG)
+function textOn(hex) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (light + 0.05) / 0.05 >= 1.05 / (light + 0.05) ? "#000" : "#fff";
+}
+
 const accentColor = (id) => (ACCENTS.find((item) => item.id === id) || ACCENTS[0]).color;
 let accent = ACCENTS.some((item) => item.id === store.get("accent")) ? store.get("accent") : "sky";
 
@@ -220,6 +227,7 @@ let colourTarget = null; // what the palette is open for: a muscle group, or nul
 function applyAccent() {
   const color = accentColor(accent);
   document.documentElement.style.setProperty("--accent", color);
+  document.documentElement.style.setProperty("--on-accent", textOn(color));
   document.querySelectorAll("#swatches .swatch").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.accent === (colourTarget ? groupColour(colourTarget) : accent)));
   });
@@ -266,8 +274,8 @@ function openPalette(group = null) {
   $("colourTitle").textContent = group ? group.name : "Colour";
   $("colourHint").textContent = group ? "The icons of these exercises take this colour." : "Buttons, the menu and charts take this colour.";
   applyAccent();
-  $("colourDialog").showModal();
-  $("swatches").querySelector('[aria-pressed="true"]')?.focus();
+  openSheet($("colourDialog"));
+  $("swatches").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "center" });
 }
 
 $("openColours").addEventListener("click", () => openPalette());
@@ -291,7 +299,7 @@ function renderGroupColours() {
 
 $("openGroupColours").addEventListener("click", () => {
   renderGroupColours();
-  $("groupColoursDialog").showModal();
+  openSheet($("groupColoursDialog"));
 });
 
 $("resetGroupColours").addEventListener("click", () => setPreferences({ groupColours: {} }));
@@ -440,7 +448,7 @@ async function withBusy(form, action) {
 $("signInForm").addEventListener("submit", (event) => {
   event.preventDefault();
   withBusy(event.currentTarget, async () => {
-    setAuthMessage("Logging in...");
+    setAuthMessage("Logging in…");
     const { error } = await sb.auth.signInWithPassword({
       email: $("emailInput").value.trim(),
       password: $("passwordInput").value,
@@ -454,7 +462,7 @@ $("signUpButton").addEventListener("click", () => {
   const form = $("signInForm");
   if (!form.reportValidity()) return;
   withBusy(form, async () => {
-    setAuthMessage("Creating account...");
+    setAuthMessage("Creating account…");
     const { data, error } = await sb.auth.signUp({
       email: $("emailInput").value.trim(),
       password: $("passwordInput").value,
@@ -498,7 +506,7 @@ $("newPasswordForm").addEventListener("submit", (event) => {
 });
 
 $("signOutButton").addEventListener("click", async () => {
-  if (!confirm("Log out of jim?")) return;
+  if (!confirm("Log out of jim? This logs you out of drinq and traq on this device too.")) return;
   const { error } = await sb.auth.signOut();
   if (error) showToast(error.message);
 });
@@ -507,9 +515,11 @@ $("signOutButton").addEventListener("click", async () => {
 
 const VIEWS = ["social", "progress", "home", "workouts", "profile"];
 let currentView = "home";
+const scrollPositions = {}; // where you were on each page
 
 function showView(name) {
   if (!VIEWS.includes(name)) name = "home";
+  scrollPositions[currentView] = $("app").scrollTop;
   currentView = name;
   VIEWS.forEach((view) => ($(`${view}View`).hidden = view !== name));
 
@@ -524,8 +534,6 @@ function showView(name) {
 
   // The address remembers the page, so a reload stays there
   history.replaceState(null, "", name === "home" ? location.pathname : `#${name}`);
-  $("app").scrollTop = 0; // main scrolls, not the page (style.css)
-
   if (name === "profile") renderProfile();
   if (name === "home" || name === "social") {
     renderHome();
@@ -534,11 +542,14 @@ function showView(name) {
   if (typeof renderBanner === "function") renderBanner(); // session.js
   if (name === "workouts" && typeof renderWorkouts === "function") renderWorkouts(); // workouts.js
   if (name === "progress" && typeof renderProgress === "function") renderProgress(); // progress.js
+  $("app").scrollTop = scrollPositions[name] || 0; // main scrolls, not the page (style.css)
 }
 
 $("tabBar").addEventListener("click", (event) => {
   const tab = event.target.closest(".tab");
-  if (tab && tab.dataset.view !== currentView) showView(tab.dataset.view);
+  if (!tab) return;
+  if (tab.dataset.view !== currentView) showView(tab.dataset.view);
+  else $("app").scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
 });
 
 // ---------- Home and Social ----------
@@ -734,9 +745,125 @@ function renderVersionHistory() {
 
 $("openVersions").addEventListener("click", () => {
   renderVersionHistory();
-  $("versionDialog").showModal();
+  openSheet($("versionDialog"));
   $("versionDialog").scrollTop = 0;
 });
+
+// ---------- Sheets ----------
+
+// Opens a sheet without putting the focus on its first button (browsers do that
+// by themselves, and then the X lights up). Tab still goes to the buttons.
+function openSheet(dialog) {
+  dialog.tabIndex = -1;
+  dialog.showModal();
+  dialog.focus({ preventScroll: true });
+}
+
+// Pull a sheet down to close it, from the top of what's in it (the same as in
+// drinq). It resists at first and springs back; pulled far enough it follows
+// your finger, and closes when you let go. A quick, firm flick closes it too.
+// Not the full-screen ones: they have their own buttons.
+function pullToClose(dialog) {
+  const CLOSE_AT = 150; // px your finger moves
+  const RESISTANCE = 0.45; // until then the sheet moves less than half as far
+  const FLICK = 0.9; // px per ms
+  const FLICK_AT = 60; // px
+  let start = null; // where the finger went down
+  let last = null; // the latest moves, for the speed
+  let pulled = 0; // by your finger
+  let closing = false;
+  const shown = () => (pulled < CLOSE_AT ? pulled * RESISTANCE : pulled - CLOSE_AT * (1 - RESISTANCE));
+
+  const place = (y) => {
+    dialog.style.transform = y ? `translateY(${y}px)` : "";
+    // The page behind gets brighter the further down the sheet is
+    dialog.style.setProperty("--shade", String(Math.max(0, 1 - y / innerHeight)));
+  };
+
+  // Something inside that's scrolled down scrolls back up first
+  const atTop = (node) => {
+    for (; node && node !== dialog; node = node.parentElement) if (node.scrollTop > 0) return false;
+    return dialog.scrollTop <= 0;
+  };
+
+  function springBack() {
+    dialog.classList.remove("pulling");
+    if (!reduceMotion()) {
+      dialog.animate([{ transform: `translateY(${shown()}px)` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" });
+    }
+    place(0);
+  }
+
+  function slideAway(speed) {
+    dialog.classList.remove("pulling");
+    if (reduceMotion()) {
+      dialog.close();
+      return;
+    }
+    closing = true;
+    const way = innerHeight - dialog.getBoundingClientRect().top;
+    dialog.style.setProperty("--shade", "0");
+    const animation = dialog.animate([{ transform: `translateY(${shown()}px)` }, { transform: `translateY(${shown() + way}px)` }], {
+      duration: Math.min(150, Math.max(80, way / Math.max(speed, 0.1))),
+      fill: "forwards",
+    });
+    animation.onfinish = () => {
+      dialog.close();
+      animation.cancel();
+    };
+  }
+
+  // However it closed: next time it starts in its place
+  dialog.addEventListener("close", () => {
+    closing = false;
+    start = null;
+    pulled = 0;
+    dialog.classList.remove("pulling");
+    place(0);
+  });
+
+  dialog.addEventListener("touchstart", (event) => {
+    if (event.touches.length > 1 && pulled) springBack();
+    const typing = event.target.closest("input, textarea, select");
+    start = event.touches.length === 1 && innerWidth <= 600 && !closing && !typing && atTop(event.target) ? event.touches[0] : null;
+    last = start ? [{ y: start.clientY, time: event.timeStamp }] : null;
+    pulled = 0;
+  }, { passive: true });
+
+  dialog.addEventListener("touchmove", (event) => {
+    if (!start) return;
+    const touch = event.touches[0];
+    const down = touch.clientY - start.clientY;
+    if (!pulled && (down <= 0 || Math.abs(touch.clientX - start.clientX) > down || !event.cancelable)) {
+      // Reading on or a sideways move: not a pull
+      if (Math.abs(down) > 6 || !event.cancelable) start = null;
+      return;
+    }
+    event.preventDefault(); // the sheet moves, not its contents
+    pulled = Math.max(down, 0.1);
+    last = [...last.filter((move) => event.timeStamp - move.time < 100), { y: touch.clientY, time: event.timeStamp }];
+    dialog.classList.add("pulling");
+    place(shown());
+  }, { passive: false });
+
+  dialog.addEventListener("touchend", (event) => {
+    if (start && pulled) {
+      const time = event.timeStamp - last[0].time;
+      const speed = time > 0 ? (event.changedTouches[0].clientY - last[0].y) / time : 0;
+      if (pulled > CLOSE_AT || (speed > FLICK && pulled > FLICK_AT)) slideAway(speed);
+      else springBack();
+    }
+    start = null;
+    pulled = 0;
+  });
+
+  dialog.addEventListener("touchcancel", () => {
+    if (pulled) springBack();
+    start = null;
+    pulled = 0;
+  });
+}
+document.querySelectorAll("dialog.sheet:not(.full)").forEach(pullToClose);
 
 // ---------- Toast ----------
 
@@ -755,6 +882,54 @@ function showToast(text) {
 
 const RUNNING_VERSION = new URL(document.currentScript?.src || location.href).searchParams.get("v") || "";
 $("appVersion").textContent = /^\d+\.\d+\.\d+$/.test(RUNNING_VERSION) ? `v${RUNNING_VERSION}` : "";
+
+// Just updated? Say so, once
+const isNewer = (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0;
+if (RUNNING_VERSION) {
+  const before = store.get("version");
+  if (before && isNewer(RUNNING_VERSION, before)) showToast(`Updated to v${RUNNING_VERSION}`);
+  store.set("version", RUNNING_VERSION);
+}
+
+// New versions load by themselves when you open jim or come back to it. Not
+// while you're typing or a sheet is open: then the next time
+const isBusy = () =>
+  !user || authMode !== "login" || Boolean(document.querySelector("dialog[open]")) || ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
+
+let checkingVersion = false;
+async function updateApp() {
+  if (checkingVersion || !RUNNING_VERSION || isBusy()) return;
+  checkingVersion = true;
+  try {
+    const entries = await fetch("./data/changelog.json", { cache: "no-cache" }).then((response) => (response.ok ? response.json() : []));
+    const latest = entries.find((entry) => entry.version !== "unreleased")?.version.replace("v", "");
+    if (!latest || !isNewer(latest, RUNNING_VERSION)) return;
+    // Straight from the server, which also replaces the page in the phone's
+    // cache. Only go on when it really is the new one
+    const response = await fetch(location.pathname, { cache: "reload" });
+    if (!response.ok || !(await response.text()).includes(`app.js?v=${latest}"`) || isBusy()) return;
+
+    // Never in circles: a reload, then a new address the cache can't know, then stop
+    const [version, times] = (sessionStorage.getItem("jim.update") || "").split(" ");
+    const tries = version === latest ? Number(times) : 0;
+    if (tries >= 2) return;
+    sessionStorage.setItem("jim.update", `${latest} ${tries + 1}`);
+    if (tries === 0) location.reload();
+    else location.replace(`${location.pathname}?update=${latest}${location.hash}`);
+  } catch (error) {
+    console.warn("Could not look for a new version:", error); // offline: the next time
+  } finally {
+    checkingVersion = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) updateApp();
+});
+// Safari brings a page back from memory without starting it again
+addEventListener("pageshow", (event) => {
+  if (event.persisted) updateApp();
+});
 
 let sessionUserId = null; // the account the data below was loaded for
 
@@ -779,6 +954,7 @@ async function onSession(session) {
   sessionUserId = user.id;
 
   showView(location.hash.slice(1) || "home");
+  updateApp();
   try {
     [memberStatus, username] = await Promise.all([loadMemberStatus(), loadUsername(), loadSettings()]);
   } catch (error) {

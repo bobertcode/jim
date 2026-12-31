@@ -97,7 +97,7 @@ function openGymPicker(onPick = null) {
   $("gymTitle").textContent = onPick ? "Choose a gym" : "My gyms";
   $("gymSearch").value = "";
   renderGymList();
-  $("gymDialog").showModal();
+  openSheet($("gymDialog"));
 }
 
 $("openGyms").addEventListener("click", () => openGymPicker());

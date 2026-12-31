@@ -6,7 +6,7 @@
 
     <title>jim</title>
 
-    <meta name="theme-color" content="#0d0f14" />
+    <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=2" />
 
     <!-- ?v= makes phones fetch new versions. release.cmd updates it automatically -->
-    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.029" />
+    <link rel="stylesheet" type="text/css" href="style.css?v=0.00.030" />
   </head>
 
   <body class="locked">
@@ -34,7 +34,7 @@
         <feMerge><feMergeNode in="shadow" /><feMergeNode in="border" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
     </svg>
-    <!-- Logged out: log in or sign up first. Same accounts as traq (one Supabase project) -->
+    <!-- Logged out: log in or sign up first. Same accounts as drinq and traq (one Supabase project) -->
     <section id="authGate" class="auth-gate">
       <header class="brand">
         <img class="brand-logo" src="./icons/icon.svg?v=2" width="112" height="112" alt="" />
@@ -44,7 +44,7 @@
 
       <form id="signInForm" class="panel" hidden>
         <p class="muted panel-note">
-          Log in with your account. It's the same one you use for traq.
+          Log in with your account. It's the same one you use for drinq and traq.
         </p>
         <label class="field">
           <span>Email</span>
@@ -95,6 +95,7 @@
       <section id="homeView" class="view">
         <h1 class="view-title">Home</h1>
         <p id="homeNote" class="note" hidden></p>
+        <button id="homeRetry" class="secondary-button wide retry" type="button" hidden>Try again</button>
         <p id="homeLoading" class="muted" role="status" hidden>Loading…</p>
         <div id="homeContent" hidden>
           <div id="feed" class="feed"></div>
@@ -117,6 +118,7 @@
           </button>
         </div>
         <p id="workoutsMessage" class="note" hidden></p>
+        <button id="workoutsRetry" class="secondary-button wide retry" type="button" hidden>Try again</button>
         <!-- No workout running: the plan whose turn it is (session.js) -->
         <section class="card hero" id="startIdle">
           <div class="crew" id="startCrew" aria-hidden="true"></div>
@@ -159,6 +161,7 @@
           </button>
         </div>
         <p id="socialNote" class="note" hidden></p>
+        <button id="socialRetry" class="secondary-button wide retry" type="button" hidden>Try again</button>
         <button id="socialUsername" class="secondary-button wide social-username" type="button" hidden>Choose a username</button>
         <p id="socialLoading" class="muted" role="status" hidden>Loading…</p>
         <div id="socialContent" hidden>
@@ -273,33 +276,6 @@
         </div>
         <p id="profileNote" class="note" hidden></p>
 
-        <h2 class="section-title">Body</h2>
-        <div class="card settings">
-          <div class="setting">
-            <div>
-              <div>Height</div>
-              <div class="muted small">For your BMI</div>
-            </div>
-            <label class="value-field body-field">
-              <input id="heightInput" type="text" inputmode="decimal" placeholder="–" aria-label="Height in cm" />
-              <span class="muted">cm</span>
-            </label>
-          </div>
-          <div class="setting">
-            <div>
-              <div>Weight</div>
-              <div class="muted small" id="weightNote">Your weight today</div>
-            </div>
-            <label class="value-field body-field">
-              <input id="weightInput" type="text" inputmode="decimal" placeholder="–" aria-label="Weight today" />
-              <span class="muted" id="weightUnit">kg</span>
-            </label>
-          </div>
-          <div class="setting stacked" id="bmiRow" hidden>
-            <div id="bmiProfile"></div>
-          </div>
-        </div>
-
         <h2 class="section-title">Settings</h2>
         <div class="card settings">
           <button id="openColours" class="setting setting-button" type="button" aria-haspopup="dialog">
@@ -345,12 +321,39 @@
           <div class="setting">
             <div>
               <div>Distance unit</div>
-              <div class="muted small">For running, cycling, rowing, …</div>
+              <div class="muted small">For running, cycling and more</div>
             </div>
             <div class="segmented" role="group" aria-label="Distance unit" id="distanceSwitch">
               <button type="button" data-unit="km">km</button>
               <button type="button" data-unit="mi">mi</button>
             </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Body</h2>
+        <div class="card settings">
+          <div class="setting">
+            <div>
+              <div>Height</div>
+              <div class="muted small">For your BMI</div>
+            </div>
+            <label class="value-field body-field">
+              <input id="heightInput" type="text" inputmode="decimal" placeholder="–" aria-label="Height in cm" />
+              <span class="muted">cm</span>
+            </label>
+          </div>
+          <div class="setting">
+            <div>
+              <div>Weight</div>
+              <div class="muted small" id="weightNote">Your weight today</div>
+            </div>
+            <label class="value-field body-field">
+              <input id="weightInput" type="text" inputmode="decimal" placeholder="–" aria-label="Weight today" />
+              <span class="muted" id="weightUnit">kg</span>
+            </label>
+          </div>
+          <div class="setting stacked" id="bmiRow" hidden>
+            <div id="bmiProfile"></div>
           </div>
         </div>
 
@@ -368,7 +371,7 @@
           <button id="openUsername" class="setting setting-button" type="button" aria-haspopup="dialog">
             <span>
               <span class="setting-label">Username</span>
-              <span class="muted small">Friends find you by it, in jim and traq</span>
+              <span class="muted small">The same in drinq, jim and traq</span>
             </span>
             <span class="setting-value"><span class="muted" id="profileUsername"></span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span>
@@ -390,7 +393,7 @@
       </section>
     </main>
 
-    <!-- Pill menu: liquid glass, like traq's -->
+    <!-- Pill menu: liquid glass, like traq's and drinq's -->
     <nav class="tab-bar" id="tabBar" aria-label="Main" hidden>
       <button class="tab" type="button" data-view="social">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -636,7 +639,7 @@
         </button>
       </div>
       <form id="usernameForm" novalidate>
-        <p class="muted small username-hint">Your friends find you by it. It's the same in jim and traq.</p>
+        <p class="muted small username-hint">Your friends find you by it. It's the same in drinq, jim and traq.</p>
         <input id="usernameInput" type="text" maxlength="24" aria-label="Username" aria-describedby="usernameError" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" />
         <p class="field-error small" id="usernameError" role="alert"></p>
         <button class="primary-button wide" type="submit">Save username</button>
@@ -651,7 +654,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
-      <p class="muted small username-hint">Someone new can't save, post or see anyone until you approve them. It counts for jim and traq.</p>
+      <p class="muted small username-hint">Someone new can't save, post or see anyone until you approve them. It counts for drinq, jim and traq.</p>
       <div id="signupList"></div>
     </dialog>
 
@@ -696,13 +699,13 @@
     <div id="toast" class="toast" role="status" popover="manual"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="app.js?v=0.00.029" defer></script>
-    <script src="icons.js?v=0.00.029" defer></script>
-    <script src="exercises.js?v=0.00.029" defer></script>
-    <script src="workouts.js?v=0.00.029" defer></script>
-    <script src="gyms.js?v=0.00.029" defer></script>
-    <script src="session.js?v=0.00.029" defer></script>
-    <script src="progress.js?v=0.00.029" defer></script>
-    <script src="social.js?v=0.00.029" defer></script>
+    <script src="app.js?v=0.00.030" defer></script>
+    <script src="icons.js?v=0.00.030" defer></script>
+    <script src="exercises.js?v=0.00.030" defer></script>
+    <script src="workouts.js?v=0.00.030" defer></script>
+    <script src="gyms.js?v=0.00.030" defer></script>
+    <script src="session.js?v=0.00.030" defer></script>
+    <script src="progress.js?v=0.00.030" defer></script>
+    <script src="social.js?v=0.00.030" defer></script>
   </body>
 </html>

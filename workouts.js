@@ -65,19 +65,20 @@ function renderWorkouts() {
   };
   message.textContent = pending ? memberNoteText() : texts[workoutsState] || "";
   message.hidden = !message.textContent;
+  $("workoutsRetry").hidden = pending || workoutsState !== "error";
 
   const list = $("workoutList");
   list.replaceChildren(
     ...workouts.map((workout) =>
       el(
         "div",
-        { className: "card workout-card" },
+        { className: "plan-card" },
         el(
           "button",
-          { type: "button", className: "workout-card-main", onclick: () => openWorkout(workout) },
-          el("div", { className: "workout-card-name", textContent: workout.name }),
-          el("div", { className: "muted small", textContent: workoutSummary(workout) }),
-          workout.exercises.length ? iconStrip(workout.exercises) : null,
+          { type: "button", className: "plan-main", onclick: () => openWorkout(workout) },
+          el("span", { className: "plan-picture", ariaHidden: "true" }, ...workout.exercises.slice(0, 4).map((exercise) => exerciseBadge(exercise.name))),
+          el("span", { className: "workout-card-name", textContent: workout.name }),
+          el("span", { className: "muted small", textContent: workoutSummary(workout) }),
         ),
         el(
           "button",
@@ -110,7 +111,7 @@ $("addWorkoutButton").addEventListener("click", () => {
     return;
   }
   renderAddChoices();
-  $("addDialog").showModal();
+  openSheet($("addDialog"));
 });
 
 function renderAddChoices() {
@@ -150,6 +151,11 @@ function renderAddChoices() {
   );
 }
 
+$("workoutsRetry").addEventListener("click", () => {
+  loadWorkouts();
+  loadSessions(); // session.js
+});
+
 $("newWorkoutButton").addEventListener("click", () => startDraft({ name: "", exercises: [] }));
 
 // Close buttons (×) in the sheets
@@ -161,7 +167,9 @@ document.querySelectorAll("dialog [data-close]").forEach((button) => {
 // could lose changes)
 document.querySelectorAll("dialog.sheet:not(.full)").forEach((dialog) => {
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    const box = dialog.getBoundingClientRect();
+    const outside = event.clientY < box.top || event.clientY > box.bottom || event.clientX < box.left || event.clientX > box.right;
+    if (event.target === dialog && event.detail > 0 && outside) dialog.close();
   });
 });
 
@@ -186,7 +194,7 @@ function openEditor(workout) {
   $("workoutName").value = draft.name;
   $("deleteWorkoutButton").hidden = !draft.id;
   renderEditor();
-  $("workoutDialog").showModal();
+  openSheet($("workoutDialog"));
   $("workoutDialog").scrollTop = 0;
   if (!draft.name) $("workoutName").focus();
 }

@@ -937,7 +937,7 @@ function openExercisePicker(onPick) {
   pickerGroup = null;
   $("exerciseSearch").value = "";
   renderPicker();
-  $("exerciseDialog").showModal();
+  openSheet($("exerciseDialog"));
 }
 
 $("exerciseSearch").addEventListener("input", renderPicker);

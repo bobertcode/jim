@@ -149,7 +149,7 @@ function openStartSheet() {
     choice("Empty workout", "Add exercises as you go", [], () => startSession(null)),
   );
   $("startNoPlans").hidden = workouts.length > 0;
-  $("startDialog").showModal();
+  openSheet($("startDialog"));
 }
 
 // The plan whose turn it is: never done, or done longest ago
@@ -179,7 +179,7 @@ $("startOther").addEventListener("click", openStartSheet);
 function openSessionSheet() {
   if (!activeSession) return;
   renderSession();
-  if (!$("sessionDialog").open) $("sessionDialog").showModal();
+  if (!$("sessionDialog").open) openSheet($("sessionDialog"));
 }
 
 function renderSession() {
@@ -356,7 +356,7 @@ function openSummary(session, justFinished = false) {
   summaryShown = session;
   summaryJustFinished = justFinished;
   renderSummary(session, justFinished);
-  $("summaryDialog").showModal();
+  openSheet($("summaryDialog"));
   $("summaryDialog").scrollTop = 0;
 }
 

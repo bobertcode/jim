@@ -1,8 +1,10 @@
-/* jim's look. The animals are the crew: they carry the colour (one per muscle
-   group) and the fun, everything around them stays quiet. Surfaces are told
-   apart by tone, not by borders. Titles, numbers and the clock are rounded
-   (SF Rounded on iPhone). The accent is your choice (Profile → Settings →
-   Colour, app.js: ACCENTS) and means "you can press this" or "this is now". */
+/* jim's look: the same as drinq's (Apple's dark appearance). Black and quiet
+   greys, the system font, and glass only on what floats (menu, the running
+   workout, a button on a picture). The animals are the crew: they bring the
+   colour (one per muscle group) and the fun. Surfaces differ by tone, not by
+   borders. Only big numbers and the clock are rounded (SF Rounded on iPhone).
+   The accent is your choice (Profile → Colour, app.js: ACCENTS) and means "you
+   can press this" or "you are here". */
 * {
   box-sizing: border-box;
 }
@@ -15,10 +17,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, sans-serif;
-  line-height: 1.35;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+  font: 17px/1.35 system-ui, -apple-system, sans-serif;
 }
 
 ::selection {
@@ -29,6 +30,11 @@ body {
 :is(button, summary, select, a, [tabindex]):focus-visible {
   outline: 3px solid var(--accent-text);
   outline-offset: 2px;
+}
+
+/* The sheet itself, focused when it opens (app.js: openSheet) */
+dialog:is(:focus, :focus-visible) {
+  outline: none;
 }
 
 button,
@@ -48,6 +54,7 @@ button {
 
 input {
   width: 100%;
+  min-height: 48px;
   padding: 12px 14px;
   border: 1px solid transparent;
   border-radius: 12px;
@@ -71,12 +78,12 @@ input:focus {
 .secondary-button {
   min-height: 50px;
   padding: 11px 20px;
-  border-radius: 14px;
-  font-weight: 650;
+  border-radius: 25px;
+  font-weight: 600;
   transition: transform 0.12s, opacity 0.15s;
 }
 
-:is(.primary-button, .secondary-button, .play-button):active:not(:disabled) {
+:is(.primary-button, .secondary-button, .play-button, .add-button, .chip, .pill, .plan-main):active:not(:disabled) {
   transform: scale(0.97);
 }
 
@@ -129,7 +136,7 @@ input:focus {
 }
 
 .brand-logo {
-  border-radius: 24px;
+  border-radius: 26px;
 }
 
 .brand-title {
@@ -151,17 +158,17 @@ input:focus {
   max-width: 400px;
   margin: 0 auto;
   padding: 20px;
-  border-radius: 20px;
+  border-radius: 26px;
   background: var(--surface);
 }
 
 .panel-title {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .panel-note {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .field {
@@ -190,30 +197,30 @@ input:focus {
 /* ---------- Landing page ---------- */
 
 :root {
+  color-scheme: dark;
   --tab-height: 66px; /* the floating pill menu */
   --tab-gap: 12px; /* between the pill menu and what's around it */
-  --tab-bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom)); /* from the screen edge, same as traq */
+  --tab-bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom)); /* from the screen edge, same as traq and drinq */
   /* The real screen height. On the iPhone home screen app.js sets it in px, as
      iOS reports a page that is too short there (by the status bar) */
   --app-height: 100%;
   --screen-end: calc(100% - var(--app-height)); /* "bottom: 0" of the real screen */
   --accent: #38bdf8; /* set by app.js from your choice */
-  --bg: #0d0f14; /* the screen */
-  --surface: #181b23; /* cards and sheets */
-  --raised: #252934; /* fields and buttons on a card */
-  --line: #323743; /* hairlines */
-  --pill-line: #5b6274; /* outline of the comparisons */
-  --text: #f4f5f7;
-  --muted: #a7adbb; /* second line of text: 7:1 on a card */
-  --faint: #7f8696; /* arrows and handles, never text */
-  --on-accent: #0d0f14;
+  --on-accent: #000; /* set by app.js: black or white */
+  --bg: #000; /* the screen */
+  --surface: #1c1c1e; /* cards and sheets */
+  --raised: #2c2c2e; /* fields and cards on a sheet */
+  --line: #3a3a3c; /* hairlines, and what lies on a raised card */
+  --text: #fff;
+  --muted: #aeaeb2; /* second line of text */
+  --faint: #8e8e93; /* arrows and handles, never text */
   --green: #4ade80;
-  --red: #f87171;
-  --rounded: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --red: #ff6961;
+  --glass: rgb(44 44 46 / 68%);
+  --rounded: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; /* numbers */
   --accent-text: color-mix(in srgb, var(--accent) 55%, white); /* text on dark */
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface)); /* tinted tiles */
-  --accent-line: color-mix(in srgb, var(--accent) 38%, var(--surface)); /* tinted borders */
-  --accent-done: color-mix(in srgb, var(--accent) 10%, var(--raised)); /* done sets */
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--surface)); /* pictures without a photo */
+  --accent-done: color-mix(in srgb, var(--accent) 16%, var(--raised)); /* done sets */
 }
 
 /* Logged in, the page itself never scrolls, only main does. So the browser's
@@ -249,21 +256,20 @@ main {
 .note {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #3f3a1a;
   color: #fde68a;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .card {
   margin-bottom: 12px;
   padding: 16px;
-  border: 0;
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--surface);
 }
 
-:is(h1, h2, h3, .hero-title, .hero-clock, .session-clock, .banner-clock, .stat-value, .chart-stat-value, .bmi-value, .profile-name, .profile-avatar, .summary-title, .workout-card-name, .exercise-name, .name-input, .history-date) {
+:is(.hero-clock, .session-clock, .banner-clock, .stat-value, .chart-stat-value, .bmi-value) {
   font-family: var(--rounded);
 }
 
@@ -276,13 +282,12 @@ main {
 /* The next workout: its crew lined up over the start button */
 .hero {
   padding: 20px;
-  border-radius: 16px;
 }
 
 .hero-title {
   margin: 0;
   font-size: 28px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.015em;
 }
@@ -416,7 +421,7 @@ main {
 }
 
 .connection.ok::before {
-  background: var(--accent);
+  background: var(--green);
 }
 
 .connection.bad::before {
@@ -432,17 +437,21 @@ main {
   transform: translateX(-50%);
   max-width: calc(100% - 32px);
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 22px;
   background: var(--text);
-  color: var(--on-accent);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.4);
+  color: #000;
 }
 
 /* ---------- Pages ---------- */
 
+.retry {
+  margin-bottom: 16px;
+}
+
 .view-title {
-  margin: 8px 0 18px;
+  margin: 8px 0 16px;
   font-size: 34px;
+  font-weight: 700;
 }
 
 .view-head {
@@ -450,7 +459,7 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 8px 0 18px;
+  margin: 8px 0 16px;
 }
 
 .view-head .view-title {
@@ -464,10 +473,12 @@ main {
   min-height: 44px;
   padding: 0 16px 0 12px;
   border: 0;
-  border-radius: 999px;
-  background: var(--accent-soft);
+  border-radius: 22px;
+  background: var(--surface);
   color: var(--accent-text);
-  font-weight: 650;
+  font-weight: 600;
+  font-size: 15px;
+  transition: transform 0.12s;
 }
 
 .add-button svg {
@@ -480,9 +491,8 @@ main {
 }
 
 .section-title {
-  margin: 30px 0 10px;
-  color: var(--text);
-  font-size: 21px;
+  margin: 28px 0 10px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -540,7 +550,30 @@ main {
   stroke-linejoin: round;
 }
 
-/* ---------- Pill menu: floating liquid glass (like traq's) ---------- */
+/* Glass: only for what floats over the content */
+.tab-bar,
+.active-banner,
+.play-button {
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: var(--glass);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 35%),
+    inset 0 1px 0 rgb(255 255 255 / 15%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tab-bar,
+  .active-banner,
+  .play-button {
+    background: var(--raised) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Pill menu: floating liquid glass (like traq's and drinq's) ---------- */
 
 .tab-bar {
   position: fixed;
@@ -553,32 +586,10 @@ main {
   width: min(420px, calc(100% - 24px));
   margin: 0 auto;
   padding: 5px;
-  border: 1px solid rgb(255 255 255 / 14%);
   border-radius: 999px;
-  background: rgb(255 255 255 / 7%);
-  box-shadow:
-    0 10px 30px rgb(0 0 0 / 45%),
-    inset 0 1px 0 rgb(255 255 255 / 15%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
   /* The active tab is 1.25× as wide: 4 tabs + 1.25 = 5.25 shares of the width
      left after the 5px padding on each side and the 4 gaps of 2px */
   --tab-share: calc((100% - 18px) / 5.25);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tab-bar {
-    background: var(--raised);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .tab-bar,
-  .active-banner {
-    background: var(--raised);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* Highlight capsule that slides under the active tab (--tab-index: app.js) */
@@ -591,9 +602,6 @@ main {
   width: calc(var(--tab-share) * 1.25);
   border-radius: 999px;
   background: rgb(255 255 255 / 14%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 20%),
-    0 2px 8px rgb(0 0 0 / 25%);
   transition: left 0.4s cubic-bezier(0.3, 1.25, 0.4, 1);
 }
 
@@ -612,7 +620,7 @@ main {
   border: 0;
   border-radius: 999px;
   background: none;
-  color: #c3c8d3; /* on glass: readable over any card */
+  color: #e5e5ea; /* on glass: readable over any picture */
   font-size: 12px;
   font-weight: 550;
   transition:
@@ -649,51 +657,75 @@ main {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tab,
-  .tab-bar::before {
-    transition: none;
-  }
-}
-
 /* ---------- Workouts ---------- */
 
 .workout-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   transition: opacity 0.2s;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 20px 12px;
 }
 
 .workout-list.loading {
   opacity: 0.5;
 }
 
-.workout-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px 0 0;
+.plan-card {
+  position: relative;
+  min-width: 0;
 }
 
-.workout-card-main {
-  flex: 1;
-  min-width: 0;
-  padding: 16px;
+.plan-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   background: none;
   color: inherit;
   text-align: left;
+  transition: transform 0.12s;
 }
 
-.workout-card-main:active {
-  background: var(--raised);
+/* The picture: the animals of its first four exercises */
+.plan-picture {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.plan-picture .exercise-badge,
+.plan-picture .exercise-badge .exercise-icon {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* The bottom right corner of the picture (its height is 5/4 of the width) */
+.plan-card .play-button {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  margin-top: calc(125% - 52px);
 }
 
 .workout-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.history-card .workout-card-name {
   margin-bottom: 2px;
-  font-size: 19px;
-  font-weight: 650;
+  font-size: 17px;
 }
 
 .empty {
@@ -720,33 +752,45 @@ dialog.sheet {
   overscroll-behavior: contain;
   padding: 0 18px 22px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 26px;
   background: var(--surface);
   color: var(--text);
 }
 
 dialog.sheet[open] {
-  animation: sheet-in 320ms cubic-bezier(0.2, 1.15, 0.4, 1);
+  animation: sheet-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 dialog::backdrop {
   bottom: var(--screen-end, 0);
   height: auto;
-  background: rgb(0 0 0 / 65%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgb(0 0 0 / 60%);
+  opacity: var(--shade, 1);
+  transition: opacity 0.15s;
 }
 
 @keyframes sheet-in {
   from {
-    transform: translateY(60px) scale(0.96);
+    transform: translateY(40%);
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  dialog.sheet[open] {
-    animation: none;
+dialog.pulling::backdrop {
+  transition: none; /* follows the finger */
+}
+
+/* You can pull a sheet down (app.js) */
+@media (max-width: 600px) and (pointer: coarse) {
+  dialog.sheet:not(.full)::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--faint);
   }
 }
 
@@ -778,15 +822,13 @@ dialog.sheet.full {
   z-index: 2;
   margin: 0 -18px;
   padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background: var(--bg);
 }
 
 .link-button.strong {
   color: var(--accent-text);
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .sheet-head .link-button {
@@ -810,7 +852,7 @@ dialog.sheet.full {
     max-width: 100%;
     bottom: var(--screen-end);
     margin: auto 0 0;
-    border-radius: 22px 22px 0 0;
+    border-radius: 26px 26px 0 0;
     padding-bottom: calc(22px + env(safe-area-inset-bottom));
   }
 
@@ -819,13 +861,6 @@ dialog.sheet.full {
     max-height: var(--app-height);
     border: 0;
     border-radius: 0;
-  }
-
-  @keyframes sheet-in {
-    from {
-      transform: translateY(40%);
-      opacity: 0;
-    }
   }
 }
 
@@ -848,7 +883,7 @@ dialog.sheet.full {
   width: 100%;
   padding: 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 20px;
   background: var(--raised);
   color: inherit;
   text-align: left;
@@ -878,7 +913,7 @@ dialog.sheet.full {
 }
 
 .choice-new {
-  background: var(--accent-soft);
+  background: var(--raised);
 }
 
 .choice-icon {
@@ -887,7 +922,7 @@ dialog.sheet.full {
   width: 40px;
   height: 40px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -912,7 +947,7 @@ dialog.sheet.full {
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: none;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
 }
 
@@ -995,7 +1030,7 @@ dialog.sheet.full {
   right: 0;
   z-index: 10;
   display: grid;
-  min-width: 180px;
+  min-width: 200px;
   padding: 6px;
   border-radius: 16px;
   background: var(--raised);
@@ -1054,12 +1089,6 @@ dialog.sheet.full {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .card-menu {
-    animation: none;
-  }
-}
-
 .exercise-head {
   display: flex;
   align-items: center;
@@ -1070,7 +1099,7 @@ dialog.sheet.full {
 
 .exercise-name {
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .set-row {
@@ -1109,7 +1138,7 @@ dialog.sheet.full {
   background: var(--raised);
   color: var(--muted);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .value-field {
@@ -1131,8 +1160,6 @@ dialog.sheet.full {
 /* The field you're typing in stands out */
 .value-field input:focus {
   border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .value-field input:focus + span {
@@ -1172,20 +1199,19 @@ input.invalid {
   display: none;
 }
 
-/* Every comparison is its own outlined pill */
+/* Every comparison stands on its own */
 .lifted-row,
 .summary-like {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 20px 9px 16px;
-  border: 1.5px solid var(--pill-line);
-  border-radius: 32px;
+  padding: 10px 18px 10px 14px;
+  border-radius: 20px;
+  background: var(--line);
 }
 
 .lifted-row {
-  --pill-line: color-mix(in srgb, var(--green) 55%, var(--surface));
-  background: color-mix(in srgb, var(--green) 10%, var(--surface)); /* the animal behind stays out of the text */
+  background: color-mix(in srgb, var(--green) 18%, var(--raised)); /* the animal behind stays out of the text */
 }
 
 .lifted-emoji {
@@ -1220,16 +1246,20 @@ input.invalid {
 /* "5 beavers" in a comparison: bold and brighter than the words around it */
 :is(.like, .lifted-row) b {
   color: var(--text);
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .like {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px 4px 9px;
-  border: 1.5px solid var(--pill-line);
+  padding: 5px 12px 5px 9px;
   border-radius: 16px;
+  background: var(--raised);
+}
+
+dialog .post .like {
+  background: var(--line);
 }
 
 .add-exercise {
@@ -1281,7 +1311,7 @@ dialog.picker-sheet[open] {
   gap: 2px;
   padding: 10px 8px 12px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--raised);
   color: inherit;
   font-size: 16px;
@@ -1347,7 +1377,7 @@ dialog.picker-sheet[open] {
 
 .picker-new {
   color: var(--accent-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* ---------- Profile ---------- */
@@ -1412,17 +1442,17 @@ dialog .settings {
   display: flex;
   flex: none;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 25px;
   background: var(--raised);
 }
 
 .segmented button {
-  min-width: 52px;
+  min-width: 60px;
   min-height: 44px;
   white-space: nowrap;
   padding: 7px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 22px;
   background: none;
   color: var(--muted);
   font-weight: 600;
@@ -1435,7 +1465,7 @@ dialog .settings {
 
 /* The toast sits above the pill menu (a popover: undo the browser's centring) */
 .toast {
-  inset: auto auto calc(var(--screen-end) + var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + var(--banner-room, 0px) + 8px) 50%;
+  inset: auto auto calc(var(--screen-end) + var(--tab-height) + var(--tab-bottom) + var(--tab-gap) + var(--banner-room, 0px)) 50%;
   margin: 0;
   border: 0;
 }
@@ -1591,18 +1621,17 @@ dialog .settings {
   text-align: center;
 }
 
-/* Workout card: play button */
+/* On a plan's picture: start it */
 .play-button {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   flex: none;
   padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+  color: var(--accent-text);
+  transition: transform 0.12s;
 }
 
 .play-button svg,
@@ -1651,7 +1680,7 @@ dialog .settings {
 
 .session-clock {
   font-size: 30px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
@@ -1659,7 +1688,7 @@ dialog .settings {
 
 .session-name {
   margin: 10px 0 2px;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 /* Sets done, along the bottom of the header */
@@ -1688,7 +1717,7 @@ dialog .settings {
 .session-live {
   margin: 0 0 16px;
   color: var(--accent-text);
-  font-size: 14px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1698,14 +1727,11 @@ dialog .settings {
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 2px solid var(--faint);
-  border-radius: 14px;
-  background: none;
-  color: transparent;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--faint);
+  transition: background 0.15s, transform 0.15s;
 }
 
 .check-button:active {
@@ -1717,24 +1743,22 @@ dialog .settings {
   height: 22px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .check-button[aria-pressed="true"] {
-  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
 
 .set-row.done .value-field input {
-  border-color: var(--accent-line);
   background: var(--accent-done);
 }
 
 .set-row.done .set-number {
-  background: var(--accent-line);
+  background: var(--accent-done);
   color: var(--accent-text);
 }
 
@@ -1753,12 +1777,8 @@ dialog .settings {
   min-height: 56px;
   margin: 0 auto;
   padding: 8px 20px;
-  border: 0;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--accent) 24%, rgb(24 27 35 / 88%));
-  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--accent) 20%, var(--glass));
   color: inherit;
   text-align: left;
 }
@@ -1783,7 +1803,7 @@ body:has(.active-banner:not([hidden])) {
 
 .banner-clock {
   color: var(--accent-text);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1805,12 +1825,6 @@ body:has(.active-banner:not([hidden])) {
   0%,
   100% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pulse {
-    animation: none;
   }
 }
 
@@ -1852,7 +1866,7 @@ body:has(.active-banner:not([hidden])) {
   gap: 14px 16px;
   margin-bottom: 12px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--raised);
 }
 
@@ -1915,22 +1929,25 @@ body:has(.active-banner:not([hidden])) {
   gap: 8px;
   max-width: 100%;
   min-height: 44px;
-  padding: 8px 16px 8px 12px;
+  padding: 8px 16px 8px 14px;
   border: 0;
   border-radius: 22px;
   background: var(--raised);
   color: var(--text);
   text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.12s;
 }
 
 .chip[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .chip-add {
-  background: var(--accent-soft);
+  background: var(--raised);
   color: var(--accent-text);
 }
 
@@ -2052,7 +2069,7 @@ button.gym-row:active {
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--surface);
 }
 
@@ -2167,7 +2184,7 @@ button.gym-row:active {
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -2180,7 +2197,7 @@ button.gym-row:active {
   margin: 0;
   padding-left: 18px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -2206,7 +2223,6 @@ button.gym-row:active {
   height: 22px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px rgb(255 255 255 / 0.2);
 }
 
 /* Muscle group colours: the dots in the settings row, and the list */
@@ -2252,7 +2268,7 @@ button.gym-row:active {
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .swatch-dot {
@@ -2275,7 +2291,7 @@ button.gym-row:active {
 
 .swatch[aria-pressed="true"] .swatch-name {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .swatch:focus-visible {
@@ -2321,7 +2337,7 @@ button.gym-row:active {
 .bmi-value {
   color: var(--tone-text);
   font-size: 30px;
-  font-weight: 750;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -2335,7 +2351,7 @@ button.gym-row:active {
 
 .bmi-label {
   color: var(--tone-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* 14 … 16 red | … 18.5 orange | … 25 green | … 30 orange | … 40 red */
@@ -2371,7 +2387,7 @@ button.gym-row:active {
   height: 18px;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2392,13 +2408,6 @@ button.gym-row:active {
   display: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bmi-marker {
-    transition: none;
-  }
-}
-
-/* The logo follows the colour */
 /* ---------- Exercise cards: icon without a tile, all sets done, just moved ---------- */
 
 .exercise-head .exercise-badge.round {
@@ -2412,20 +2421,19 @@ button.gym-row:active {
 }
 
 .exercise-card {
-  transition: border-color 0.35s, background-color 0.35s, box-shadow 0.35s;
+  transition: background-color 0.35s, box-shadow 0.35s;
 }
 
 /* Every set ticked off: the card lights up green */
 .exercise-card.all-done {
   background-color: color-mix(in srgb, var(--green) 16%, var(--surface));
-  box-shadow: inset 0 0 0 2px var(--green);
 }
 
 .exercise-card.all-done .exercise-name::after {
   content: "  ✓ Done";
   color: var(--green);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Moved up or down: glows for a moment so you can see where it went */
@@ -2500,7 +2508,7 @@ button.gym-row:active {
 }
 
 .summary-sets li.done .set-number {
-  background: var(--accent-line);
+  background: var(--accent-done);
   color: var(--accent-text);
 }
 
@@ -2548,7 +2556,8 @@ button.gym-row:active {
 }
 
 .chart-stat-value {
-  font-size: 22px;
+  font-size: 20px;
+  white-space: nowrap;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -2588,7 +2597,7 @@ button.gym-row:active {
 .chart-label {
   fill: var(--text);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .chart-line {
@@ -2638,7 +2647,6 @@ button.gym-row:active {
   position: absolute;
   z-index: 2;
   padding: 6px 10px;
-  border: 1px solid var(--faint);
   border-radius: 10px;
   background: var(--raised);
   box-shadow: 0 8px 20px rgb(0 0 0 / 0.4);
@@ -2686,8 +2694,6 @@ button.gym-row:active {
 
 .measure-form .primary-button {
   grid-column: 1 / -1;
-  min-height: 46px;
-  border-radius: 12px;
 }
 
 .measure-list summary {
@@ -2713,13 +2719,34 @@ button.gym-row:active {
 
 .select-field select {
   width: 100%;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
+  padding: 0 40px 0 14px;
+  border: 0;
   border-radius: 12px;
   background: var(--raised);
   color: var(--text);
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
+  min-height: 48px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.select-field {
+  position: relative;
+  display: block;
+}
+
+.select-field::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--faint);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .section-row {
@@ -2758,7 +2785,7 @@ button.gym-row:active {
 
 .group-bar {
   height: 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--raised);
   overflow: hidden;
 }
@@ -2767,14 +2794,14 @@ button.gym-row:active {
   display: block;
   height: 100%;
   min-width: 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--bar, var(--accent)) 82%, #000);
 
 }
 
 .group-row-value {
   text-align: right;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2791,8 +2818,8 @@ button.gym-row:active {
 }
 
 .exercise-card.all-done .check-button[aria-pressed="true"] {
-  border-color: var(--green);
   background: var(--green);
+  color: #000;
 }
 
 .exercise-card.all-done .set-row.done .set-number {
@@ -2801,8 +2828,7 @@ button.gym-row:active {
 }
 
 .exercise-card.all-done .set-row.done .value-field input {
-  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
-  background: color-mix(in srgb, var(--green) 10%, var(--raised));
+  background: color-mix(in srgb, var(--green) 14%, var(--raised));
 }
 
 /* ---------- Social (social.js) ---------- */
@@ -2816,7 +2842,7 @@ button.gym-row:active {
   padding: 0 5px;
   border-radius: 9px;
   background: var(--red);
-  color: var(--on-accent);
+  color: #000;
   font-size: 12px;
   font-weight: 700;
   line-height: 18px;
@@ -2859,7 +2885,7 @@ button.gym-row:active {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  background: var(--accent-soft);
+  background: var(--surface);
   color: inherit;
   text-align: left;
 }
@@ -2994,12 +3020,12 @@ dialog .post {
   min-width: 44px;
   height: 36px;
   padding: 0 12px;
-  border: 1.5px solid transparent;
+  border: 0;
   border-radius: 18px;
   background: var(--raised);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -3010,7 +3036,6 @@ dialog .post {
 }
 
 .talk-button[aria-pressed="true"] {
-  border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-text);
 }
@@ -3062,12 +3087,6 @@ dialog .talk-bar .talk-button:not([aria-pressed="true"]) {
 
 .reaction-picker button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reaction-picker:popover-open {
-    animation: none;
-  }
 }
 
 .comment-reactions {
@@ -3243,7 +3262,8 @@ dialog .talk-bar .talk-button:not([aria-pressed="true"]) {
   border-radius: 22px;
   background: var(--raised);
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
+  font-size: 15px;
 }
 
 .pill.strong {
@@ -3318,10 +3338,20 @@ textarea:focus {
   align-items: center;
   gap: 8px;
   color: var(--green);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* These set their own display, which would win over the hidden attribute */
 :is(.signup-card, .summary-posted, .tab-badge)[hidden] {
   display: none;
+}
+
+/* ---------- Your phone's accessibility settings ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
 }
